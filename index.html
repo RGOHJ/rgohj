@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>App RGO HJ</title>
+<meta name="description" content="Apoio ao atendimento — Residência Médica em Ginecologia e Obstetrícia do Hospital Jaraguá">
+<meta name="theme-color" content="#0F5A36">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="RGO HJ">
+<style>
+@font-face{font-family:"Inter";src:url("fonts/inter.woff2") format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"Outfit";src:url("fonts/outfit.woff2") format("woff2");font-weight:100 900;font-display:swap}
+:root{
+  --g900:#0B4429; --g800:#0F5A36; --g700:#16704A; --g600:#1E8758; --g100:#E6F1EA; --g50:#F3F8F5;
+  --ink:#1B2620; --muted:#5B6B62; --line:#D8E3DC; --bg:#F6F8F7; --card:#FFFFFF;
+  --ok:#1E8758; --okbg:#E3F3EA; --warn:#B26A00; --warnbg:#FFF3DF; --bad:#B42318; --badbg:#FDECEA;
+  --r:14px; --shadow:0 1px 2px rgba(16,40,28,.06),0 4px 14px rgba(16,40,28,.06);
+  --head:"Outfit",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-feature-settings:"cv11","ss01";color:var(--ink);background:var(--bg);font-size:16px;line-height:1.45}
+a{color:var(--g700)}
+button{font:inherit}
+/* ---------- layout ---------- */
+.topbar{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:12px;padding:10px 16px;padding-top:calc(10px + env(safe-area-inset-top));background:var(--g800);color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+.topbar .brand{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none}
+.topbar .brand svg{width:30px;height:33px}
+.topbar .brand b{font-family:var(--head);font-weight:600;font-size:21px;letter-spacing:.5px}.topbar .brand b i{font-style:normal;font-weight:300;opacity:.9}
+.topbar .brand small{display:block;font-size:11px;opacity:.85;letter-spacing:.5px;margin-top:-2px}
+.menubtn{display:none;background:none;border:0;color:#fff;padding:6px;margin-left:-6px;cursor:pointer}
+.menubtn svg{width:26px;height:26px}
+.layout{display:grid;grid-template-columns:250px 1fr;min-height:calc(100vh - 56px)}
+nav.side{background:#fff;border-right:1px solid var(--line);padding:14px 10px;position:sticky;top:56px;height:calc(100vh - 56px);overflow:auto}
+nav.side a{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:10px;color:var(--ink);text-decoration:none;font-size:15px}
+nav.side a:hover{background:var(--g50)}
+nav.side a.active{background:var(--g100);color:var(--g900);font-weight:600}
+nav.side .ico{width:22px;text-align:center;font-size:17px}
+nav.side .grp{font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin:14px 12px 4px}
+main{padding:22px 26px 60px;max-width:1100px;width:100%}
+.scrim{display:none}
+@media (max-width:900px){
+  .layout{grid-template-columns:1fr}
+  .menubtn{display:block}
+  nav.side{position:fixed;left:0;top:0;bottom:0;height:100%;width:270px;z-index:50;transform:translateX(-100%);transition:transform .2s;padding-top:calc(14px + env(safe-area-inset-top));box-shadow:4px 0 20px rgba(0,0,0,.15)}
+  body.navopen nav.side{transform:none}
+  body.navopen .scrim{display:block;position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:40}
+  main{padding:16px 14px 70px}
+  main .tiles{grid-template-columns:repeat(2,1fr)}
+  .hero{padding:16px}
+  .hero svg.emb{width:58px;height:64px}
+  .hero h1{font-size:28px}
+}
+@media (max-width:520px){ .topbar .brand small{display:none} .tile{padding:12px} .tile span{font-size:12px} .res .kv{grid-template-columns:1fr} .res .kv dd{margin-bottom:4px} }
+/* ---------- sections ---------- */
+section.page{display:none}
+section.page.active{display:block}
+h1{font-family:var(--head);font-weight:600;color:var(--g900);font-size:28px;margin:4px 0 4px;letter-spacing:-.2px}
+.lead{color:var(--muted);margin:0 0 18px}
+h2{font-family:var(--head);font-weight:600;font-size:18px;margin:0 0 10px;color:var(--g900)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px;box-shadow:var(--shadow)}
+.card.wide{grid-column:1/-1}
+.card .sub{color:var(--muted);font-size:13.5px;margin:-6px 0 12px}
+/* ---------- forms ---------- */
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:10px}
+.f{display:flex;flex-direction:column;gap:4px;flex:1 1 140px;min-width:0}
+.f.sm{flex:0 1 110px}
+label{font-size:13px;color:var(--muted);font-weight:600}
+input,select{font:inherit;padding:9px 11px;border:1px solid #C5D3CA;border-radius:10px;background:#fff;color:var(--ink);width:100%;min-height:42px}
+input:focus,select:focus{outline:2px solid var(--g600);outline-offset:0;border-color:var(--g600)}
+input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+input[type=number]{-moz-appearance:textfield;appearance:textfield}
+.unit{position:relative}
+.unit input{padding-right:42px}
+.unit span{position:absolute;right:11px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:13px;pointer-events:none}
+.seg{display:inline-flex;background:var(--g50);border:1px solid var(--line);border-radius:10px;padding:3px;gap:3px;flex-wrap:wrap}
+.seg button{border:0;background:none;padding:7px 12px;border-radius:8px;cursor:pointer;color:var(--muted);font-size:14px}
+.seg button.on{background:#fff;color:var(--g900);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.btn{display:inline-flex;align-items:center;gap:8px;border:0;background:var(--g800);color:#fff;padding:10px 16px;border-radius:10px;cursor:pointer;font-weight:600;text-decoration:none;font-size:15px}
+.btn:hover{background:var(--g700)}
+.btn.ghost{background:#fff;color:var(--g800);border:1px solid var(--line)}
+.btn.ghost:hover{background:var(--g50)}
+.btn.small{padding:6px 11px;font-size:13px}
+/* ---------- results ---------- */
+.res{margin-top:12px;border-radius:12px;background:var(--g50);border:1px solid var(--line);padding:12px 14px;display:none}
+.res.show{display:block}
+.res .big{font-family:var(--head);font-size:24px;font-weight:600;color:var(--g900)}
+.res .kv{display:grid;grid-template-columns:auto 1fr;gap:3px 14px;font-size:15px}
+.res .kv dt{color:var(--muted)}
+.res .kv dd{margin:0;font-weight:600}
+.res .actions{margin-top:10px;display:flex;gap:8px;flex-wrap:wrap}
+.tag{display:inline-block;padding:3px 10px;border-radius:999px;font-size:13px;font-weight:700}
+.tag.ok{background:var(--okbg);color:var(--ok)}
+.tag.warn{background:var(--warnbg);color:var(--warn)}
+.tag.bad{background:var(--badbg);color:var(--bad)}
+.note{font-size:13px;color:var(--muted);margin-top:8px}
+.alert{border-radius:12px;padding:12px 14px;margin-top:10px;font-size:14.5px}
+.alert.bad{background:var(--badbg);color:#7A1A12;border:1px solid #F4C7C2}
+.alert.warn{background:var(--warnbg);color:#6B4100;border:1px solid #F3D9A8}
+.alert.info{background:#EEF4FB;color:#1D3D63;border:1px solid #CFE0F3}
+.ref{font-size:12px;color:var(--muted);margin-top:12px;border-top:1px dashed var(--line);padding-top:8px}
+/* percentile gauge */
+.gauge{position:relative;height:12px;border-radius:6px;margin:16px 0 22px;background:linear-gradient(90deg,#F2B8B2 0%,#F2B8B2 18.6%,#F7DCA6 18.6%,#F7DCA6 28.6%,#BFE3CC 28.6%,#BFE3CC 71.4%,#F7DCA6 71.4%,#F7DCA6 81.4%,#F2B8B2 81.4%)}
+.gauge .mk{position:absolute;top:-6px;width:4px;height:24px;background:var(--g900);border-radius:2px;transform:translateX(-2px)}
+.gauge .lb{position:absolute;top:16px;font-size:10.5px;color:var(--muted);transform:translateX(-50%)}
+/* biometry table */
+table.bio{width:100%;border-collapse:collapse;font-size:14.5px}
+table.bio th{font-size:12px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);text-align:left;padding:6px 6px;border-bottom:1px solid var(--line)}
+table.bio td{padding:7px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
+table.bio td input{min-height:38px;padding:7px 9px}
+/* tiles (home) */
+.hero{display:flex;align-items:center;gap:22px;background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:22px 24px;box-shadow:var(--shadow);margin-bottom:18px}
+.hero svg.emb{width:80px;height:88px;flex:none}
+.hero h1{font-size:36px;letter-spacing:.5px;margin:0}.hero h1 i{font-style:normal;font-weight:300}.hero .kicker{font-family:var(--head);font-size:12px;letter-spacing:2.5px;text-transform:uppercase;color:var(--g600);font-weight:600;margin-top:6px}
+.hero p{margin:4px 0 0;color:var(--muted);letter-spacing:.3px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}
+.tile{display:flex;flex-direction:column;gap:6px;background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:16px;text-decoration:none;color:var(--ink);box-shadow:var(--shadow);transition:transform .1s,border-color .1s}
+.tile:hover{transform:translateY(-2px);border-color:var(--g600)}
+.tile .i{font-size:24px}
+.tile b{color:var(--g900);font-family:var(--head);font-weight:600;font-size:16.5px}
+.tile span{font-size:13px;color:var(--muted)}
+/* question lists */
+.q{padding:12px 0;border-bottom:1px solid var(--line)}
+.q:last-child{border-bottom:0}
+.q .qt{font-weight:600;margin-bottom:8px}
+.q .opts{display:flex;flex-direction:column;gap:6px}
+.opt{display:flex;align-items:flex-start;gap:9px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;cursor:pointer;font-size:14.5px;background:#fff}
+.opt:hover{background:var(--g50)}
+.opt input{width:auto;min-height:0;margin-top:3px;accent-color:var(--g700)}
+.opt.sel{border-color:var(--g600);background:var(--g100)}
+.opts.inline{flex-direction:row;flex-wrap:wrap}
+.opts.inline .opt{flex:1 1 120px}
+/* CID */
+.cidlist{display:flex;flex-direction:column;gap:6px;margin-top:12px}
+.cid{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:9px 12px}
+.cid code{font-weight:700;color:var(--g900);min-width:56px;font-size:15px}
+.cid span{flex:1;font-size:14.5px}
+/* library */
+.lib{display:flex;gap:14px;align-items:flex-start}
+.lib .i{font-size:30px;line-height:1}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(30px);background:var(--g900);color:#fff;padding:10px 18px;border-radius:999px;opacity:0;transition:.2s;z-index:99;font-size:14px;pointer-events:none}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+footer.disc{font-size:12px;color:var(--muted);margin-top:30px;border-top:1px solid var(--line);padding-top:12px}
+/* ---------- print ---------- */
+#print-area{display:none}
+@media print{
+  @page{size:A4 portrait;margin:10mm}
+  body{background:#fff}
+  .topbar,.layout,.scrim,.toast{display:none!important}
+  #print-area{display:block}
+  body.landscape #print-area .sheet{width:100%}
+}
+.sheet{font-family:Arial,Helvetica,sans-serif;color:#000;font-size:11pt}
+.sheet .sh-head{display:flex;align-items:center;gap:12px;border-bottom:2px solid #0F5A36;padding-bottom:6px;margin-bottom:8px}
+.sheet .sh-head svg{width:34px;height:41px}
+.sheet .sh-head .t{flex:1}
+.sheet .sh-head .t b{display:block;font-family:Outfit,Arial,sans-serif;font-weight:600;font-size:13pt;color:#0F5A36;letter-spacing:.5px}
+.sheet .sh-head .t small{font-size:8.5pt;color:#333}
+.sheet h3{font-size:14pt;margin:4px 0 6px;text-align:center}
+.sheet .pid{display:grid;grid-template-columns:3fr 1fr 1fr;gap:4px 10px;font-size:10pt;margin-bottom:6px}
+.sheet .pid div{border-bottom:1px solid #555;padding:3px 0 1px}
+.sheet .meta{font-size:9pt;background:#F1F6F3;border:1px solid #9DBBA9;padding:4px 8px;margin-bottom:6px}
+.sheet table{width:100%;border-collapse:collapse;font-size:9.5pt;table-layout:fixed}
+.sheet th,.sheet td{border:1px solid #444;padding:1px 3px;text-align:center;line-height:1.15;overflow:hidden}
+.sheet th{background:#E3EEE7;font-size:8.5pt}
+.sheet td{height:6.6mm}
+.sheet .foot{font-size:8.5pt;margin-top:6px}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <button class="menubtn" aria-label="Abrir menu" onclick="document.body.classList.toggle('navopen')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+  </button>
+  <a class="brand" href="#inicio">
+    <svg viewBox="0 0 200 220" style="color:#fff" aria-hidden="true"><use href="#emb"/></svg>
+    <div><b>RGO <i>HJ</i></b><small>Residência em Ginecologia e Obstetrícia · Hospital Jaraguá</small></div>
+  </a>
+</header>
+
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <mask id="embmask" maskUnits="userSpaceOnUse" x="0" y="0" width="200" height="220"><rect width="200" height="220" fill="#fff"/><g fill="none" stroke="#000" stroke-width="6" stroke-linecap="round"><path d="M85 79 C80 92 82 101 91 106"/><path d="M115 79 C120 92 118 99 113 102"/><circle cx="109" cy="104" r="5.5" stroke-width="4.5"/></g></mask>
+    <g id="emb" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+      <path stroke-width="10" d="M100 8 L174 30 L174 104 C174 156 142 190 100 212 C58 190 26 156 26 104 L26 30 Z"/>
+      <path stroke-width="8" d="M50 158 C68 147 87 149 100 160 C113 149 132 147 150 158 L150 124 C132 113 113 115 100 126 C87 115 68 113 50 124 Z"/>
+      <path stroke-width="8" d="M100 126 L100 160"/>
+      <circle cx="100" cy="54" r="17" fill="currentColor" stroke="none"/>
+      <path fill="currentColor" stroke="none" mask="url(#embmask)" d="M62 112 C62 90 78 78 100 78 C122 78 138 90 138 112 Z"/>
+    </g>
+  </defs>
+</svg>
+
+<div class="scrim" onclick="document.body.classList.remove('navopen')"></div>
+<div class="layout">
+<nav class="side" id="nav">
+  <a href="#inicio"><span class="ico">🏠</span>Início</a>
+  <div class="grp">Obstetrícia</div>
+  <a href="#datacao"><span class="ico">📅</span>Idade gestacional</a>
+  <a href="#biometria"><span class="ico">📈</span>Biometria e peso fetal</a>
+  <a href="#doppler"><span class="ico">🩺</span>Doppler e RCF</a>
+  <a href="#au"><span class="ico">📏</span>Altura uterina</a>
+  <a href="#glicemias"><span class="ico">🩸</span>Glicemias na meta</a>
+  <a href="#imc"><span class="ico">⚖️</span>IMC e ganho de peso</a>
+  <a href="#bishop"><span class="ico">🎯</span>Índice de Bishop</a>
+  <div class="grp">Escores</div>
+  <a href="#puqe"><span class="ico">🤢</span>PUQE (náuseas e vômitos)</a>
+  <a href="#edimburgo"><span class="ico">💬</span>Edimburgo (EPDS)</a>
+  <div class="grp">Consulta</div>
+  <a href="#cid"><span class="ico">🔎</span>CID-10</a>
+  <a href="#impressos"><span class="ico">🖨️</span>Impressos</a>
+  <a href="#biblioteca"><span class="ico">📚</span>Biblioteca</a>
+  <a href="#sobre"><span class="ico">ℹ️</span>Sobre e referências</a>
+</nav>
+
+<main>
+<!-- ===================== INÍCIO ===================== -->
+<section class="page" id="inicio">
+  <div class="hero">
+    <svg class="emb" viewBox="0 0 200 220" style="color:#0F5A36" aria-hidden="true"><use href="#emb"/></svg>
+    <div>
+      <h1>RGO <i>HJ</i></h1>
+      <p>Residência Médica em Ginecologia e Obstetrícia</p>
+      <div class="kicker">Hospital Jaraguá</div>
+    </div>
+  </div>
+  <div class="tiles">
+    <a class="tile" href="#datacao"><span class="i">📅</span><b>Idade gestacional</b><span>DUM, 1º USG, CCN e critérios ACOG</span></a>
+    <a class="tile" href="#biometria"><span class="i">📈</span><b>Biometria e peso fetal</b><span>Percentis de Hadlock e PFE</span></a>
+    <a class="tile" href="#doppler"><span class="i">🩺</span><b>Doppler e RCF</b><span>Percentis FMF e estadiamento de Barcelona</span></a>
+    <a class="tile" href="#au"><span class="i">📏</span><b>Altura uterina</b><span>CLAP/MS e INTERGROWTH-21st</span></a>
+    <a class="tile" href="#glicemias"><span class="i">🩸</span><b>Glicemias na meta</b><span>% de medidas normais</span></a>
+    <a class="tile" href="#imc"><span class="i">⚖️</span><b>IMC e ganho de peso</b><span>Curvas brasileiras (Kac 2021)</span></a>
+    <a class="tile" href="#bishop"><span class="i">🎯</span><b>Índice de Bishop</b><span>Avaliação do colo</span></a>
+    <a class="tile" href="#puqe"><span class="i">🤢</span><b>PUQE</b><span>Náuseas e vômitos</span></a>
+    <a class="tile" href="#edimburgo"><span class="i">💬</span><b>Edimburgo</b><span>Depressão perinatal</span></a>
+    <a class="tile" href="#cid"><span class="i">🔎</span><b>CID-10</b><span>Obstetrícia e Ginecologia</span></a>
+    <a class="tile" href="#impressos"><span class="i">🖨️</span><b>Impressos</b><span>Controle de PA e HGT</span></a>
+    <a class="tile" href="#biblioteca"><span class="i">📚</span><b>Biblioteca</b><span>Manual de Alto Risco (MS)</span></a>
+  </div>
+  <footer class="disc">Ferramenta de apoio à decisão clínica. Os resultados não substituem o julgamento médico. Nenhum dado de paciente é armazenado ou enviado — todos os cálculos são feitos no próprio aparelho.</footer>
+</section>
+
+<!-- ===================== DATAÇÃO ===================== -->
+<section class="page" id="datacao">
+  <h1>Idade gestacional</h1>
+  <p class="lead">Cálculo da IG e da DPP. A data de referência é hoje, mas pode ser alterada.</p>
+  <div class="cards">
+    <div class="card">
+      <h2>Pela DUM</h2>
+      <div class="row">
+        <div class="f"><label>DUM</label><input type="date" id="dum-dum"></div>
+        <div class="f"><label>Data de referência</label><input type="date" id="dum-ref" class="ref-today"></div>
+      </div>
+      <div class="res" id="dum-res"></div>
+    </div>
+
+    <div class="card">
+      <h2>Pelo 1º ultrassom</h2>
+      <div class="row">
+        <div class="f"><label>Data do USG</label><input type="date" id="usg-data"></div>
+        <div class="f sm"><label>IG no USG (sem)</label><input type="number" id="usg-s" min="4" max="42" inputmode="numeric"></div>
+        <div class="f sm"><label>dias</label><input type="number" id="usg-d" min="0" max="6" inputmode="numeric"></div>
+      </div>
+      <div class="row">
+        <div class="f"><label>Data de referência</label><input type="date" id="usg-ref" class="ref-today"></div>
+      </div>
+      <div class="res" id="usg-res"></div>
+    </div>
+    <div class="card wide" id="pront-card">
+      <h2>📋 Copiar para o prontuário</h2>
+      <p class="sub">Junta a IG pela DUM e pelo USG dos cartões acima, uma em cada linha.</p>
+      <pre id="pront-txt" style="font-family:inherit;font-size:15.5px;background:var(--g50);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:0 0 10px;white-space:pre-wrap;min-height:46px;color:var(--muted)">Preencha a DUM e/ou o 1º USG.</pre>
+      <button class="btn" type="button" id="pront-btn">📋 Copiar IG DUM e IG US</button>
+    </div>
+
+    <div class="card">
+      <h2>Pelo CCN</h2>
+      <p class="sub">Robinson & Fleming. Recomendado para CCN até 84 mm.</p>
+      <div class="row">
+        <div class="f"><label>CCN</label><div class="unit"><input type="number" id="ccn-mm" step="0.1" inputmode="decimal"><span>mm</span></div></div>
+        <div class="f"><label>Data do exame (opcional)</label><input type="date" id="ccn-data"></div>
+      </div>
+      <div class="row">
+        <div class="f"><label>Data de referência</label><input type="date" id="ccn-ref" class="ref-today"></div>
+      </div>
+      <div class="res" id="ccn-res"></div>
+    </div>
+
+    <div class="card">
+      <h2>DUM ou USG? (critérios ACOG)</h2>
+      <p class="sub">Compara a IG pela DUM com a do ultrassom mais precoce e indica qual datação adotar.</p>
+      <div class="row">
+        <div class="f"><label>DUM</label><input type="date" id="ac-dum"></div>
+        <div class="f"><label>Data do USG</label><input type="date" id="ac-data"></div>
+      </div>
+      <div class="row" style="align-items:flex-end">
+        <div class="seg" id="ac-mode"><button data-v="ig" class="on">IG do USG</button><button data-v="ccn">CCN</button></div>
+      </div>
+      <div class="row" id="ac-ig">
+        <div class="f sm"><label>IG no USG (sem)</label><input type="number" id="ac-s" min="4" max="42" inputmode="numeric"></div>
+        <div class="f sm"><label>dias</label><input type="number" id="ac-d" min="0" max="6" inputmode="numeric"></div>
+      </div>
+      <div class="row" id="ac-ccnrow" style="display:none">
+        <div class="f"><label>CCN</label><div class="unit"><input type="number" id="ac-ccn" step="0.1" inputmode="decimal"><span>mm</span></div></div>
+      </div>
+      <div class="row">
+        <div class="f"><label>Data de referência</label><input type="date" id="ac-ref" class="ref-today"></div>
+      </div>
+      <div class="res" id="ac-res"></div>
+      <div class="ref">ACOG Committee Opinion nº 700 (2017, reafirmada): Methods for Estimating the Due Date. Faixa de IG definida pela DUM na data do USG. Gestações por reprodução assistida: datar pela data da transferência embrionária.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== BIOMETRIA ===================== -->
+<section class="page" id="biometria">
+  <h1>Biometria e peso fetal</h1>
+  <p class="lead">Percentis pelas curvas de Hadlock. Medidas em milímetros, como no laudo.</p>
+  <div class="cards">
+    <div class="card wide">
+      <div class="row">
+        <div class="f sm"><label>IG (semanas)</label><input type="number" id="bio-s" min="12" max="42" inputmode="numeric"></div>
+        <div class="f sm"><label>dias</label><input type="number" id="bio-d" min="0" max="6" inputmode="numeric"></div>
+        <div class="f" style="flex:2 1 260px"><label>&nbsp;</label><div class="note" style="margin:0">Use a IG <b>da data do exame</b>, pela datação adotada (DUM confirmada ou 1º USG).</div></div>
+      </div>
+      <table class="bio">
+        <thead><tr><th style="width:24%">Parâmetro</th><th style="width:22%">Medida</th><th>Esperado (p50)</th><th>Percentil</th><th>Classificação</th></tr></thead>
+        <tbody>
+          <tr><td><b>DBP</b></td><td><div class="unit"><input type="number" id="bio-dbp" step="0.1" inputmode="decimal"><span>mm</span></div></td><td id="bio-dbp-e">–</td><td id="bio-dbp-p">–</td><td id="bio-dbp-c">–</td></tr>
+          <tr><td><b>CC</b></td><td><div class="unit"><input type="number" id="bio-cc" step="0.1" inputmode="decimal"><span>mm</span></div></td><td id="bio-cc-e">–</td><td id="bio-cc-p">–</td><td id="bio-cc-c">–</td></tr>
+          <tr><td><b>CA</b></td><td><div class="unit"><input type="number" id="bio-ca" step="0.1" inputmode="decimal"><span>mm</span></div></td><td id="bio-ca-e">–</td><td id="bio-ca-p">–</td><td id="bio-ca-c">–</td></tr>
+          <tr><td><b>CF</b> (fêmur)</td><td><div class="unit"><input type="number" id="bio-cf" step="0.1" inputmode="decimal"><span>mm</span></div></td><td id="bio-cf-e">–</td><td id="bio-cf-p">–</td><td id="bio-cf-c">–</td></tr>
+        </tbody>
+      </table>
+      <h2 style="margin-top:18px">Peso fetal estimado (PFE)</h2>
+      <div class="row">
+        <div class="f" style="max-width:260px"><label>PFE do laudo (opcional)</label><div class="unit"><input type="number" id="bio-pfe" inputmode="numeric"><span>g</span></div></div>
+        <div class="f" style="flex:2 1 260px"><label>&nbsp;</label><div class="note" style="margin:0">Com as 4 medidas preenchidas, o PFE é calculado (Hadlock DBP+CC+CA+CF). Sem elas, informe o PFE do laudo para obter o percentil.</div></div>
+      </div>
+      <div class="res" id="bio-res"></div>
+      <div class="ref">Biometria: Hadlock FP et al. Radiology 1984;152:497-501 (DP constantes: DBP 3 mm; CC 10 mm; CA 13,4 mm; CF 3 mm). PFE: Hadlock FP et al. Am J Obstet Gynecol 1985;151:333-7 (DBP, CC, CA, CF). Percentis do PFE: Hadlock FP et al. Radiology 1991;181:129-33 (ln PFE = 0,578 + 0,332·IG − 0,00354·IG²; DP 12,7%).</div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== DOPPLER ===================== -->
+<section class="page" id="doppler">
+  <h1>Doppler e restrição de crescimento</h1>
+  <p class="lead">Percentis do Doppler (FMF) e estadiamento da RCF pelo protocolo de Barcelona (BCNatal).</p>
+  <div class="cards">
+    <div class="card">
+      <h2>Doppler fetal e uterino</h2>
+      <div class="row">
+        <div class="f sm"><label>IG (semanas)</label><input type="number" id="dp-s" min="11" max="42" inputmode="numeric"></div>
+        <div class="f sm"><label>dias</label><input type="number" id="dp-d" min="0" max="6" inputmode="numeric"></div>
+      </div>
+      <div class="row">
+        <div class="f"><label>IP artéria umbilical</label><input type="number" id="dp-ua" step="0.01" inputmode="decimal"></div>
+        <div class="f"><label>IP artéria cerebral média</label><input type="number" id="dp-mca" step="0.01" inputmode="decimal"></div>
+      </div>
+      <div class="row">
+        <div class="f"><label>IP uterina direita</label><input type="number" id="dp-utd" step="0.01" inputmode="decimal"></div>
+        <div class="f"><label>IP uterina esquerda</label><input type="number" id="dp-ute" step="0.01" inputmode="decimal"></div>
+        <div class="f"><label>ou IP médio</label><input type="number" id="dp-utm" step="0.01" inputmode="decimal"></div>
+      </div>
+      <table class="bio" id="dp-table" style="margin-top:6px">
+        <thead><tr><th>Parâmetro</th><th>Valor</th><th>p5 · p50 · p95</th><th>Percentil</th><th></th></tr></thead>
+        <tbody id="dp-body"><tr><td colspan="5" class="note">Informe a IG e os índices.</td></tr></tbody>
+      </table>
+      <div class="res" id="dp-res"></div>
+      <div class="ref">AU, ACM e RCP (= IP ACM ÷ IP AU): Ciobanu A et al., Fetal Medicine Foundation, Ultrasound Obstet Gynecol 2019;53:465-72 (20–41 semanas). IP médio das uterinas: Gómez O et al., Ultrasound Obstet Gynecol 2008;32:128-32 (11–41 semanas; referência do protocolo BCNatal).</div>
+    </div>
+
+    <div class="card">
+      <h2>Estadiamento da RCF (Barcelona)</h2>
+      <p class="sub">Usa a IG e os percentis do cartão ao lado.</p>
+      <div class="row">
+        <div class="f"><label>Peso fetal estimado</label><div class="unit"><input type="number" id="rc-pfe" inputmode="numeric"><span>g</span></div></div>
+        <div class="f"><label>Percentil (Hadlock)</label><input id="rc-pct" disabled style="background:var(--g50)"></div>
+      </div>
+      <div class="q" style="padding-top:4px">
+        <div class="qt">Achados adicionais</div>
+        <div class="opts">
+          <label class="opt"><input type="checkbox" id="rc-aedv"><span><b>Diástole zero</b> na artéria umbilical (&gt; 50% dos ciclos, ambas as artérias)</span></label>
+          <label class="opt"><input type="checkbox" id="rc-redv"><span><b>Diástole reversa</b> na artéria umbilical</span></label>
+          <label class="opt"><input type="checkbox" id="rc-dvpi"><span><b>IP do ducto venoso &gt; p95</b></span></label>
+          <label class="opt"><input type="checkbox" id="rc-dva"><span><b>Ducto venoso com onda a ausente ou reversa</b> ou pulsação dícrota persistente na veia umbilical</span></label>
+          <label class="opt"><input type="checkbox" id="rc-ctg"><span><b>CTG alterada</b>: VCT &lt; 3 ms (≥ 29 sem) ou &lt; 2,6 ms (26–28+6 sem); sem cCTG, variabilidade &lt; 5 bpm por 1 h; ou ≥ 2 desacelerações espontâneas a cada 10 min por 30 min</span></label>
+          <label class="opt"><input type="checkbox" id="rc-pe"><span>Pré-eclâmpsia grave associada</span></label>
+        </div>
+      </div>
+      <div class="res" id="rc-res"></div>
+      <div class="ref">Protocolo “Defectos del crecimiento fetal”, BCNatal (Hospital Clínic / Sant Joan de Déu), atualização de 22/04/2026. <b>Adaptação institucional:</b> percentil do PFE por Hadlock e Doppler fetal pela FMF (o protocolo original usa Figueras 2008 e Baschat 2003). Critérios de RCP e ACM exigem confirmação em 2 ocasiões com intervalo &gt; 12 h; diástole zero/reversa e ducto venoso, em 2 ocasiões.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== ALTURA UTERINA ===================== -->
+<section class="page" id="au">
+  <h1>Altura uterina</h1>
+  <p class="lead">Compara a altura uterina medida com as duas curvas de referência.</p>
+  <div class="cards">
+    <div class="card">
+      <div class="row">
+        <div class="f sm"><label>IG (semanas)</label><input type="number" id="au-s" min="13" max="42" inputmode="numeric"></div>
+        <div class="f sm"><label>dias</label><input type="number" id="au-d" min="0" max="6" inputmode="numeric"></div>
+        <div class="f"><label>Altura uterina</label><div class="unit"><input type="number" id="au-cm" step="0.5" inputmode="decimal"><span>cm</span></div></div>
+      </div>
+      <div class="res" id="au-res"></div>
+      <div class="ref">CLAP/MS: Fescina RH et al., CLAP/SMR (curva da Caderneta da Gestante), p10–p90, 13–40 semanas, por semana completa. INTERGROWTH-21st: Papageorghiou AT et al. BMJ 2016;355:i5662, 16–40 semanas.</div>
+    </div>
+    <div class="card">
+      <h2>Curvas</h2>
+      <div id="au-chart"></div>
+      <div class="note">Faixa verde: CLAP p10–p90. Linhas tracejadas: INTERGROWTH p10 e p90. Ponto: medida informada.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== GLICEMIAS ===================== -->
+<section class="page" id="glicemias">
+  <h1>Glicemias na meta</h1>
+  <p class="lead">Informe pelo menos dois dos três valores. O app calcula o restante e o percentual de medidas normais.</p>
+  <div class="cards">
+    <div class="card">
+      <div class="row">
+        <div class="f"><label>Normais</label><input type="number" id="gl-n" min="0" inputmode="numeric"></div>
+        <div class="f"><label>Alteradas</label><input type="number" id="gl-a" min="0" inputmode="numeric"></div>
+        <div class="f"><label>Total</label><input type="number" id="gl-t" min="0" inputmode="numeric"></div>
+      </div>
+      <div class="res" id="gl-res"></div>
+      <div class="ref">Metas: jejum &lt; 95 mg/dL · 1 h pós-prandial &lt; 140 mg/dL · 2 h pós-prandial &lt; 120 mg/dL. Controle adequado: ≥ 70% das medidas dentro da meta (critério institucional).</div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== IMC ===================== -->
+<section class="page" id="imc">
+  <h1>IMC e ganho de peso gestacional</h1>
+  <p class="lead">Classificação pelo IMC pré-gestacional e ganho recomendado até 40 semanas.</p>
+  <div class="cards">
+    <div class="card">
+      <div class="row">
+        <div class="f"><label>Peso pré-gestacional</label><div class="unit"><input type="number" id="imc-p" step="0.1" inputmode="decimal"><span>kg</span></div></div>
+        <div class="f"><label>Altura</label><div class="unit"><input type="number" id="imc-h" step="0.5" inputmode="decimal"><span>cm</span></div></div>
+      </div>
+      <div class="row">
+        <div class="f"><label>Peso atual (opcional)</label><div class="unit"><input type="number" id="imc-pa" step="0.1" inputmode="decimal"><span>kg</span></div></div>
+      </div>
+      <div class="res" id="imc-res"></div>
+      <div class="ref">Kac G, Carrilho TRB et al. Gestational weight gain charts: results from the Brazilian Maternal and Child Nutrition Consortium. Am J Clin Nutr 2021;113:1351-60 (adotado na Caderneta da Gestante/MS). Válido para gestantes adultas com gestação única.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== BISHOP ===================== -->
+<section class="page" id="bishop">
+  <h1>Índice de Bishop</h1>
+  <p class="lead">Índice de Bishop clássico (1964).</p>
+  <div class="cards">
+    <div class="card wide" id="bishop-form"></div>
+  </div>
+</section>
+
+<!-- ===================== PUQE ===================== -->
+<section class="page" id="puqe">
+  <h1>PUQE-24</h1>
+  <p class="lead">Gravidade de náuseas e vômitos na gestação, referente às <b>últimas 24 horas</b>.</p>
+  <div class="cards">
+    <div class="card wide" id="puqe-form"></div>
+  </div>
+</section>
+
+<!-- ===================== EDIMBURGO ===================== -->
+<section class="page" id="edimburgo">
+  <h1>Escala de Edimburgo (EPDS)</h1>
+  <p class="lead">Rastreamento de depressão na gestação e no pós-parto. A paciente responde com base nos <b>últimos 7 dias</b>.</p>
+  <div class="cards">
+    <div class="card wide" id="epds-form"></div>
+  </div>
+</section>
+
+<!-- ===================== CID ===================== -->
+<section class="page" id="cid">
+  <h1>CID-10</h1>
+  <p class="lead">Códigos mais usados. Toque em “Copiar” para colar no prontuário.</p>
+  <div class="card">
+    <div class="row" style="align-items:center">
+      <div class="seg" id="cid-tab"><button data-v="Obstetrícia" class="on">Obstetrícia</button><button data-v="Ginecologia">Ginecologia</button><button data-v="*">Todos</button></div>
+      <div class="f" style="flex:1 1 240px"><input type="search" id="cid-q" placeholder="Buscar por código ou descrição (ex.: pré-eclâmpsia, O24)"></div>
+    </div>
+    <div class="cidlist" id="cid-list"></div>
+    <div class="note">Síndrome HELLP: confirmar o código aceito pelo faturamento (O14.1 ou O14.2, conforme a versão da CID-10 em uso).</div>
+  </div>
+</section>
+
+<!-- ===================== IMPRESSOS ===================== -->
+<section class="page" id="impressos">
+  <h1>Impressos</h1>
+  <p class="lead">Preencha os dados (opcionais) e clique em Imprimir. Sai em A4, com o cabeçalho da residência.</p>
+  <div class="cards">
+    <div class="card wide">
+      <div class="row">
+        <div class="f" style="flex:3 1 280px"><label>Nome da paciente</label><input id="pr-nome" autocomplete="off"></div>
+        <div class="f"><label>Prontuário</label><input id="pr-pront" autocomplete="off"></div>
+        <div class="f"><label>Mês/início</label><input type="date" id="pr-ini"></div>
+      </div>
+      <div class="note">Os dados digitados aqui servem só para a impressão e não ficam salvos.</div>
+    </div>
+    <div class="card">
+      <h2>Controle de pressão arterial</h2>
+      <p class="sub">31 dias · manhã, tarde e noite · orientações de sinais de alerta.</p>
+      <button class="btn" data-print="pa">🖨️ Imprimir</button>
+    </div>
+    <div class="card">
+      <h2>Controle de HGT — diabetes gestacional</h2>
+      <p class="sub">Jejum e pós-prandiais (café, almoço, jantar).</p>
+      <div class="row"><div class="seg" id="pr-pp"><button data-v="1" class="on">Pós-prandial 1 h</button><button data-v="2">Pós-prandial 2 h</button></div></div>
+      <button class="btn" data-print="dmg">🖨️ Imprimir</button>
+    </div>
+    <div class="card">
+      <h2>Controle de HGT — diabetes prévio</h2>
+      <p class="sub">Perfil de 7 pontos com doses de insulina (paisagem).</p>
+      <button class="btn" data-print="dm">🖨️ Imprimir</button>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== BIBLIOTECA ===================== -->
+<section class="page" id="biblioteca">
+  <h1>Biblioteca</h1>
+  <p class="lead">Manuais e referências para consulta rápida.</p>
+  <div class="cards">
+    <div class="card lib">
+      <span class="i">📘</span>
+      <div>
+        <h2>Manual de Gestação de Alto Risco</h2>
+        <p class="sub">Ministério da Saúde, 2022 · 1ª edição. Licença Creative Commons (reprodução permitida com citação da fonte).</p>
+        <a class="btn" href="docs/manual-gestacao-alto-risco-ms-2022.pdf" target="_blank" rel="noopener" id="lib-ms">Abrir manual (PDF)</a>
+        <div class="note">Fonte oficial: <a href="https://portaldeboaspraticas.iff.fiocruz.br/biblioteca/gestacao-de-alto-risco-manual-tecnico/" target="_blank" rel="noopener">Portal de Boas Práticas – Fiocruz</a></div>
+      </div>
+    </div>
+    <div class="card lib">
+      <span class="i">🏥</span>
+      <div>
+        <h2>Protocolos do Hospital Jaraguá</h2>
+        <p class="sub">Manual de protocolos institucionais da Obstetrícia.</p>
+        <span class="tag warn">Em breve</span>
+      </div>
+    </div>
+    <div class="card wide">
+      <h2>Links úteis</h2>
+      <div class="cidlist">
+        <div class="cid"><code>FEBRASGO</code><span>Protocolos e publicações</span><a class="btn ghost small" href="https://www.febrasgo.org.br" target="_blank" rel="noopener">Abrir</a></div>
+        <div class="cid"><code>FMF</code><span>Fetal Medicine Foundation — calculadoras de risco</span><a class="btn ghost small" href="https://fetalmedicine.org" target="_blank" rel="noopener">Abrir</a></div>
+        <div class="cid"><code>BCNatal</code><span>Fetal Medicine Barcelona — calculadoras e protocolos</span><a class="btn ghost small" href="https://fetalmedicinebarcelona.org" target="_blank" rel="noopener">Abrir</a></div>
+        <div class="cid"><code>IG-21st</code><span>INTERGROWTH-21st — padrões de crescimento</span><a class="btn ghost small" href="https://intergrowth21.com" target="_blank" rel="noopener">Abrir</a></div>
+        <div class="cid"><code>ISUOG</code><span>Diretrizes de ultrassonografia</span><a class="btn ghost small" href="https://www.isuog.org" target="_blank" rel="noopener">Abrir</a></div>
+        <div class="cid"><code>ACOG</code><span>American College of Obstetricians and Gynecologists</span><a class="btn ghost small" href="https://www.acog.org" target="_blank" rel="noopener">Abrir</a></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== SOBRE ===================== -->
+<section class="page" id="sobre">
+  <h1>Sobre e referências</h1>
+  <p class="lead">App RGO HJ · versão 1.1 (Entrega 2) · novembro de 2026.</p>
+  <div class="cards">
+    <div class="card wide">
+      <h2>Aviso</h2>
+      <p>Ferramenta de apoio à decisão clínica destinada a médicos e residentes de Ginecologia e Obstetrícia do Hospital Jaraguá. Os resultados devem ser interpretados no contexto clínico e não substituem o julgamento médico. Nenhum dado de paciente é armazenado ou transmitido: todos os cálculos acontecem no próprio aparelho.</p>
+      <h2 style="margin-top:16px">Referências</h2>
+      <ul style="font-size:14px;padding-left:18px">
+        <li>ACOG Committee Opinion nº 700. Methods for Estimating the Due Date. Obstet Gynecol 2017;129:e150-4.</li>
+        <li>Robinson HP, Fleming JE. A critical evaluation of sonar crown-rump length measurements. Br J Obstet Gynaecol 1975;82:702-10.</li>
+        <li>Hadlock FP, Deter RL, Harrist RB, Park SK. Estimating fetal age: computer-assisted analysis of multiple fetal growth parameters. Radiology 1984;152:497-501.</li>
+        <li>Hadlock FP, Harrist RB, Sharman RS, Deter RL, Park SK. Estimation of fetal weight with the use of head, body, and femur measurements. Am J Obstet Gynecol 1985;151:333-7.</li>
+        <li>Hadlock FP, Harrist RB, Martinez-Poyer J. In utero analysis of fetal growth: a sonographic weight standard. Radiology 1991;181:129-33.</li>
+        <li>Fescina RH et al. Altura uterina como método para predecir el crecimiento fetal. Bol Of Sanit Panam 1984;96:377-86; CLAP/SMR 2011.</li>
+        <li>Papageorghiou AT et al. International standards for symphysis-fundal height (INTERGROWTH-21st). BMJ 2016;355:i5662.</li>
+        <li>Kac G, Carrilho TRB et al. Gestational weight gain charts (Brazilian Maternal and Child Nutrition Consortium). Am J Clin Nutr 2021;113:1351-60.</li>
+        <li>Bishop EH. Pelvic scoring for elective induction. Obstet Gynecol 1964;24:266-8.</li>
+        <li>Koren G et al. Motherisk-PUQE (Pregnancy-Unique Quantification of Emesis and nausea) scoring system. Am J Obstet Gynecol 2002;186:S228-31; Ebrahimi N et al., 2009 (PUQE-24).</li>
+        <li>Cox JL, Holden JM, Sagovsky R. Detection of postnatal depression: development of the 10-item Edinburgh Postnatal Depression Scale. Br J Psychiatry 1987;150:782-6. Versão brasileira: Santos IS et al. Cad Saúde Pública 2007;23:2577-88.</li>
+        <li>Ciobanu A, Wright A, Syngelaki A, Wright D, Akolekar R, Nicolaides KH. Fetal Medicine Foundation reference ranges for umbilical artery and middle cerebral artery pulsatility index and cerebroplacental ratio. Ultrasound Obstet Gynecol 2019;53:465-72.</li>
+        <li>Gómez O et al. Reference ranges for uterine artery mean pulsatility index at 11–41 weeks of gestation. Ultrasound Obstet Gynecol 2008;32:128-32.</li>
+        <li>BCNatal – Fetal Medicine Barcelona. Protocolo: Defectos del crecimiento fetal (atualização 22/04/2026). Figueras F, Gratacós E. Fetal Diagn Ther 2014;36:86-98.</li>
+        <li>Brasil. Ministério da Saúde. Manual de Gestação de Alto Risco. Brasília, 2022.</li>
+      </ul>
+      <h2 style="margin-top:16px">Instalar no aparelho</h2>
+      <p style="font-size:14px"><b>Computador (Chrome ou Edge):</b> clique no ícone de instalar na barra de endereço (ou menu ⋮ → “Instalar App RGO HJ”). <b>iPhone:</b> Safari → Compartilhar → “Adicionar à Tela de Início”. <b>Android:</b> Chrome → menu ⋮ → “Instalar app”. Depois de aberto uma vez, funciona sem internet.</p>
+    </div>
+  </div>
+</section>
+</main>
+</div>
+
+<div id="print-area"></div>
+<div class="toast" id="toast"></div>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

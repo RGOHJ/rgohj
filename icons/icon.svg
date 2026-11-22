@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" style="color:#fff"><defs><mask id="embmask" maskUnits="userSpaceOnUse" x="0" y="0" width="200" height="220"><rect width="200" height="220" fill="#fff"/><g fill="none" stroke="#000" stroke-width="6" stroke-linecap="round"><path d="M85 79 C80 92 82 101 91 106"/><path d="M115 79 C120 92 118 99 113 102"/><circle cx="109" cy="104" r="5.5" stroke-width="4.5"/></g></mask>
+    </defs><rect width="512" height="512" fill="#0F5A36"/><g transform="translate(106,82) scale(1.5)" color="#fff"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+      <path stroke-width="10" d="M100 8 L174 30 L174 104 C174 156 142 190 100 212 C58 190 26 156 26 104 L26 30 Z"/>
+      <path stroke-width="8" d="M50 158 C68 147 87 149 100 160 C113 149 132 147 150 158 L150 124 C132 113 113 115 100 126 C87 115 68 113 50 124 Z"/>
+      <path stroke-width="8" d="M100 126 L100 160"/>
+      <circle cx="100" cy="54" r="17" fill="currentColor" stroke="none"/>
+      <path fill="currentColor" stroke="none" mask="url(#embmask)" d="M62 112 C62 90 78 78 100 78 C122 78 138 90 138 112 Z"/>
+    </g></g></svg>
