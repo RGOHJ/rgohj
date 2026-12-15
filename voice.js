@@ -268,6 +268,10 @@ const VOZ = {
 /* ---------------- interface ---------------- */
 let voicePage=null, rec=null, listening=false, finalTxt='', silenceT=null;
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+const IS_IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
+const STANDALONE = navigator.standalone===true || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
+// No app instalado na tela inicial do iPhone o reconhecimento do navegador não funciona: usar o ditado do teclado.
+const SR_OK = !!SR && !(IS_IOS && STANDALONE);
 function voiceApply(raw){
   const box=$('vz-out'); const fn=VOZ[voicePage]; if(!fn) return;
   const s=normalize(raw);
@@ -282,28 +286,41 @@ function voiceApply(raw){
   if(r.got.length && !r.warn.length) setTimeout(closeVoice,350);
   if(r.got.length && r.focus && $(r.focus)){ setTimeout(()=>{ const el=$(r.focus).closest('.card')||$(r.focus); el.scrollIntoView({behavior:'smooth',block:'center'}); el.classList.add('vz-flash'); setTimeout(()=>el.classList.remove('vz-flash'),1600); },150); }
 }
+function idleStatus(){
+  if(!SR_OK) return 'Toque no 🎤 do teclado para ditar e depois em Aplicar';
+  if(IS_IOS) return 'Toque no 🎤 do teclado (ou no microfone verde) e fale';
+  return 'Toque no microfone e fale';
+}
 function setListening(on){
   listening=on; $('vz-mic').classList.toggle('on',on); $('vz-fab').classList.toggle('on',on);
-  $('vz-status').textContent = on ? 'Ouvindo… fale os dados e aguarde' : (SR?'Toque no microfone e fale':'Microfone de voz indisponível neste navegador — use o ditado do teclado ou digite');
+  $('vz-status').textContent = on ? 'Ouvindo… fale os dados e aguarde' : idleStatus();
+}
+function getRec(){ // uma única instância por sessão (evita novos pedidos de permissão)
+  if(rec) return rec;
+  rec=new SR(); rec.lang='pt-BR'; rec.maxAlternatives=1;
+  rec.continuous = !IS_IOS;          // no iOS o modo contínuo para de entregar resultados
+  rec.interimResults = !IS_IOS;
+  rec.onresult=(e)=>{ let interim=''; for(let i=e.resultIndex;i<e.results.length;i++){ const t=e.results[i][0].transcript; if(e.results[i].isFinal) finalTxt+=t+' '; else interim+=t; }
+    $('vz-txt').value=(finalTxt+interim).trim(); clearTimeout(silenceT); if(!IS_IOS) silenceT=setTimeout(()=>{ try{rec.stop();}catch(_){} },2500); };
+  rec.onerror=(e)=>{ setListening(false); const msg={'not-allowed':'Permissão do microfone negada. Libere o microfone para este site nos ajustes do navegador — ou use o 🎤 do teclado.','service-not-allowed':'O reconhecimento de voz do navegador não está disponível. No iPhone, ative o Ditado (Ajustes → Geral → Teclado) ou use o 🎤 do teclado.','no-speech':'Não ouvi nada. Tente de novo, mais perto do microfone.','audio-capture':'Nenhum microfone encontrado neste aparelho.','network':'Sem conexão para o reconhecimento de voz.','aborted':''}[e.error];
+    if(msg===undefined) $('vz-out').innerHTML=`<div class="alert warn">Erro no reconhecimento (${e.error}). Use o 🎤 do teclado ou digite.</div>`; else if(msg) $('vz-out').innerHTML=`<div class="alert warn">${msg}</div>`; };
+  rec.onend=()=>{ clearTimeout(silenceT); setListening(false); const t=$('vz-txt').value.trim(); if(t) voiceApply(t); };
+  return rec;
 }
 function startRec(){
-  if(!SR){ $('vz-txt').focus(); return; }
-  if(listening){ rec && rec.stop(); return; }
+  if(!SR_OK){ $('vz-txt').focus(); return; }
+  const r=getRec();
+  if(listening){ try{ r.stop(); }catch(_){} return; }
   finalTxt=''; $('vz-txt').value=''; $('vz-out').innerHTML='';
-  rec=new SR(); rec.lang='pt-BR'; rec.interimResults=true; rec.continuous=true; rec.maxAlternatives=1;
-  rec.onresult=(e)=>{ let interim=''; for(let i=e.resultIndex;i<e.results.length;i++){ const t=e.results[i][0].transcript; if(e.results[i].isFinal) finalTxt+=t+' '; else interim+=t; }
-    $('vz-txt').value=(finalTxt+interim).trim(); clearTimeout(silenceT); silenceT=setTimeout(()=>rec&&rec.stop(),2500); };
-  rec.onerror=(e)=>{ setListening(false); const msg={'not-allowed':'Permissão do microfone negada. Libere o microfone para este site nas configurações do navegador.','no-speech':'Não ouvi nada. Tente de novo, mais perto do microfone.','audio-capture':'Nenhum microfone encontrado neste computador.','network':'Sem conexão para o reconhecimento de voz.'}[e.error]||('Erro no reconhecimento: '+e.error);
-    $('vz-out').innerHTML=`<div class="alert warn">${msg}</div>`; };
-  rec.onend=()=>{ clearTimeout(silenceT); setListening(false); const t=$('vz-txt').value.trim(); if(t) voiceApply(t); };
-  try{ rec.start(); setListening(true); }catch(err){ setListening(false); }
+  try{ r.start(); setListening(true); }catch(err){ setListening(false); }
 }
 function openVoice(){
   $('vz-panel').classList.add('open'); $('vz-hint').textContent=VOZ[voicePage].hint; $('vz-out').innerHTML=''; $('vz-txt').value='';
   setListening(false);
-  if(SR) startRec(); else $('vz-txt').focus();
+  if(IS_IOS || !SR_OK) $('vz-txt').focus();   // iPhone: teclado com ditado, sem pedido de permissão
+  else startRec();
 }
-function closeVoice(){ if(listening&&rec) rec.abort(); $('vz-panel').classList.remove('open'); }
+function closeVoice(){ if(listening&&rec){ try{rec.abort();}catch(_){} } $('vz-txt').blur(); $('vz-panel').classList.remove('open'); }
 function voiceRoute(){
   const id=(location.hash||'#inicio').slice(1);
   voicePage = VOZ[id] ? id : null;
