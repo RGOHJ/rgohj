@@ -271,15 +271,29 @@ function gpCalc(){
 /* =====================================================================
    GANHO DE PESO GESTACIONAL — faixas do MS (Kac 2021)
    ===================================================================== */
-const GW_BAND = { // [semana, mín, máx] ganho acumulado (kg)
-  'Baixo peso':{pct:'P18–P34', pts:[[13,0.2,1.2],[27,5.6,7.2],[40,9.7,12.2]], cor:'#B9A3D9'},
-  'Eutrofia':  {pct:'P10–P34', pts:[[13,-1.8,0.7],[27,3.1,6.3],[40,8.0,12.0]], cor:'#A9CBEA'},
-  'Sobrepeso': {pct:'P18–P27', pts:[[13,-1.6,-0.05],[27,2.3,3.7],[40,7.0,9.0]], cor:'#F0B3C8'},
-  'Obesidade': {pct:'P27–P38', pts:[[13,-1.6,0.05],[27,1.1,2.7],[40,5.0,7.2]], cor:'#F6C79B'}
+const GW_BAND = { // faixa recomendada (percentis) — Carrilho/Kac, adotada pelo MS
+  'Baixo peso':{pct:[18,34], cor:'#C9B5E6', tot:'9,7 a 12,2'},
+  'Eutrofia':  {pct:[10,34], cor:'#B4D3EE', tot:'8,0 a 12,0'},
+  'Sobrepeso': {pct:[18,27], cor:'#F4BDD0', tot:'7,0 a 9,0'},
+  'Obesidade': {pct:[27,38], cor:'#F8CFA5', tot:'5,0 a 7,2'}
 };
 function imcCat(imc){ return imc<18.5?'Baixo peso':imc<25?'Eutrofia':imc<30?'Sobrepeso':'Obesidade'; }
-function gwBand(cat,g){ const p=GW_BAND[cat].pts; if(g<=13) return [p[0][1],p[0][2]];
-  const [a,b]=g<=27?[p[0],p[1]]:[p[1],p[2]]; const t=(Math.min(g,40)-a[0])/(b[0]-a[0]); return [a[1]+(b[1]-a[1])*t, a[2]+(b[2]-a[2])*t]; }
+function normInv(p){ // Acklam
+  const a=[-39.69683028665376,220.9460984245205,-275.9285104469687,138.357751867269,-30.66479806614716,2.506628277459239],
+        b=[-54.47609879822406,161.5858368580409,-155.6989798598866,66.80131188771972,-13.28068155288572],
+        c=[-0.007784894002430293,-0.3223964580411365,-2.400758277161838,-2.549732539343734,4.374664141464968,2.938163982698783],
+        d=[0.007784695709041462,0.3224671290700398,2.445134137142996,3.754408661907416], pl=0.02425;
+  if(p<pl){ const q=Math.sqrt(-2*Math.log(p)); return (((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5])/((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1); }
+  if(p>1-pl){ const q=Math.sqrt(-2*Math.log(1-p)); return -(((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5])/((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1); }
+  const q=p-0.5, r=q*q; return (((((a[0]*r+a[1])*r+a[2])*r+a[3])*r+a[4])*r+a[5])*q/(((((b[0]*r+b[1])*r+b[2])*r+b[3])*r+b[4])*r+1);
+}
+const KAC_Z = KAC_P.map(normInv);
+function kacCol(cat,g){ g=Math.max(10,Math.min(40,g)); const i=Math.min(29,Math.floor(g-10)), t=g-10-i, A=KAC[cat][i], B=KAC[cat][i+1]; return A.map((v,k)=>v+(B[k]-v)*t); }
+function kacQ(cat,g,p){ const col=kacCol(cat,g), z=normInv(p/100);
+  for(let k=0;k<KAC_Z.length-1;k++) if(z<=KAC_Z[k+1]||k===KAC_Z.length-2){ const t=(z-KAC_Z[k])/(KAC_Z[k+1]-KAC_Z[k]); return col[k]+(col[k+1]-col[k])*t; } }
+function kacPct(cat,g,y){ const col=kacCol(cat,g);
+  if(y<col[0]) return 0.5; if(y>col[col.length-1]) return 99.5;
+  for(let k=0;k<col.length-1;k++) if(y<=col[k+1]){ const t=col[k+1]===col[k]?0:(y-col[k])/(col[k+1]-col[k]); return normCdf(KAC_Z[k]+(KAC_Z[k+1]-KAC_Z[k])*t)*100; } }
 function calcGW(){
   const p=num('imc-p'), h=num('imc-h'), gd=gaDaysFrom('gw-s','gw-d'), pa=num('gw-p');
   let cat=null; if(p!==null&&h!==null&&p>0&&h>=100&&h<=230) cat=imcCat(p/((h/100)**2));
@@ -289,28 +303,35 @@ function calcGW(){
   if(gd===null||pa===null) return showRes('gw-res',`<div class="note" style="margin:0">Informe a IG e o peso atual.</div>`);
   if(isNaN(gd)) return errRes('gw-res','Dias devem estar entre 0 e 6.');
   const g=gd/7; if(g<10) return showRes('gw-res',`<div class="note" style="margin:0">As curvas começam em 10 semanas.</div>`);
-  const gn=pa-p, [lo,hi]=gwBand(cat,g);
-  let cl,cls; if(gn<lo){cl='Abaixo da faixa recomendada';cls='warn';} else if(gn>hi){cl='Acima da faixa recomendada';cls='warn';} else {cl='Dentro da faixa recomendada';cls='ok';}
+  const gc=Math.min(40,g), gn=pa-p, [pl,ph]=GW_BAND[cat].pct, lo=kacQ(cat,gc,pl), hi=kacQ(cat,gc,ph), pc=kacPct(cat,gc,gn);
+  let cl,cls; if(gn<lo){cl='Ganho insuficiente (abaixo da faixa recomendada)';cls='warn';} else if(gn>hi){cl='Ganho excessivo (acima da faixa recomendada)';cls='warn';} else {cl='Ganho adequado (dentro da faixa recomendada)';cls='ok';}
   const fx=(x)=>(x>=0?'+':'')+f1(x);
-  let html=`<div class="big">Ganho ${fx(gn)} kg</div><div style="margin:6px 0"><span class="tag ${cls}">${cl}</span></div>
-    <dl class="kv"><dt>IMC pré-gestacional</dt><dd>${cat} (faixa ${GW_BAND[cat].pct})</dd><dt>Faixa para ${ga(gd).short}</dt><dd>${fx(lo)} a ${fx(hi)} kg</dd><dt>Faixa até 40 semanas</dt><dd>${fx(GW_BAND[cat].pts[2][1])} a ${fx(GW_BAND[cat].pts[2][2])} kg</dd></dl>`;
-  if(g>40) html+=`<div class="note">Acima de 40 semanas: comparado com a faixa de 40 semanas.</div>`;
-  showRes('gw-res',html,`Ganho de peso gestacional: ${fx(gn)} kg com ${ga(gd).short} (peso pré ${f1(p)} kg → atual ${f1(pa)} kg; ${cat}) — ${cl.toLowerCase()} (${fx(lo)} a ${fx(hi)} kg; Kac 2021/MS).`);
+  let html=`<div class="big">Ganho ${fx(gn)} kg · ${pctLabel(pc)}</div><div style="margin:6px 0"><span class="tag ${cls}">${cl}</span></div>
+    <dl class="kv"><dt>IMC pré-gestacional</dt><dd>${cat}</dd><dt>Faixa recomendada (P${pl}–P${ph})</dt><dd>${fx(lo)} a ${fx(hi)} kg com ${ga(gd).short}</dd><dt>Mediana (P50)</dt><dd>${fx(kacQ(cat,gc,50))} kg</dd><dt>Até 40 semanas</dt><dd>${GW_BAND[cat].tot} kg</dd></dl>`;
+  if(g>40) html+=`<div class="note">Acima de 40 semanas: comparado com a curva de 40 semanas.</div>`;
+  showRes('gw-res',html,`Ganho de peso gestacional: ${fx(gn)} kg com ${ga(gd).short} (${pctLabel(pc)}; peso pré ${f1(p)} kg → atual ${f1(pa)} kg; IMC pré: ${cat}) — ${cl.toLowerCase()}; faixa recomendada ${fx(lo)} a ${fx(hi)} kg (Kac 2021/MS).`);
 }
 function drawGW(cat, gd, gn){
   const el=$('gw-chart'); if(!el) return;
   if(!cat){ el.innerHTML=''; return; }
-  const W=460,H=280,L=34,R=10,T=10,B=30, x0=10,x1=40, y0=-4, y1=Math.max(20, gn!==null?Math.ceil(gn+2):0);
+  const gs=[]; for(let g=10;g<=40;g+=0.5) gs.push(g);
+  const q=(pp)=>gs.map(g=>kacQ(cat,g,pp));
+  const P10=q(10),P50=q(50),P90=q(90),[pl,ph]=GW_BAND[cat].pct,BL=q(pl),BH=q(ph);
+  let y0=Math.floor(Math.min(...P10, gn!==null?gn:0)/2)*2-2, y1=Math.ceil(Math.max(...P90, gn!==null?gn:0)/2)*2+2;
+  const W=460,H=300,L=34,R=34,T=10,B=30, x0=10,x1=40;
   const X=g=>L+(g-x0)/(x1-x0)*(W-L-R), Y=v=>T+(1-(v-y0)/(y1-y0))*(H-T-B);
   let s=`<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto" font-family="system-ui" font-size="10">`;
   for(let v=y0;v<=y1;v+=2){ s+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="${v===0?'#B9C6BE':'#E3EAE6'}"/><text x="${L-5}" y="${Y(v)+3}" text-anchor="end" fill="#5B6B62">${v}</text>`; }
   for(let g=10;g<=40;g+=2) s+=`<text x="${X(g)}" y="${H-14}" text-anchor="middle" fill="#5B6B62">${g}</text>`;
   [13,27].forEach(g=>s+=`<line x1="${X(g)}" x2="${X(g)}" y1="${T}" y2="${H-B}" stroke="#D8E3DC" stroke-dasharray="3 3"/>`);
-  s+=`<text x="${(W+L)/2}" y="${H-1}" text-anchor="middle" fill="#5B6B62">semanas</text><text x="4" y="${T+8}" fill="#5B6B62">kg</text>`;
-  const gs=[]; for(let g=10;g<=40;g+=0.5) gs.push(g);
-  const up=gs.map(g=>`${X(g)},${Y(gwBand(cat,g)[1])}`).join(' '), lo=gs.slice().reverse().map(g=>`${X(g)},${Y(gwBand(cat,g)[0])}`).join(' ');
-  s+=`<polygon points="${up} ${lo}" fill="${GW_BAND[cat].cor}" opacity=".8"/><text x="${X(11)}" y="${T+12}" fill="#33423A" font-size="11" font-weight="600">${cat} · ${GW_BAND[cat].pct}</text>`;
-  if(gd!==null&&!isNaN(gd)&&gn!==null){ const g=Math.min(40,gd/7); if(g>=10&&gn>=y0&&gn<=y1) s+=`<circle cx="${X(g)}" cy="${Y(gn)}" r="5.5" fill="#B42318" stroke="#fff" stroke-width="2"/>`; }
+  s+=`<text x="${(W+L-R)/2}" y="${H-1}" text-anchor="middle" fill="#5B6B62">semanas</text><text x="4" y="${T+8}" fill="#5B6B62">kg</text>`;
+  const pts=(arr)=>gs.map((g,i)=>`${X(g)},${Y(arr[i])}`).join(' ');
+  s+=`<polygon points="${pts(BH)} ${gs.slice().reverse().map((g,i)=>`${X(g)},${Y(BL[gs.length-1-i])}`).join(' ')}" fill="${GW_BAND[cat].cor}" opacity=".85"/>`;
+  s+=`<polyline points="${pts(P10)}" fill="none" stroke="#7A8C82" stroke-dasharray="4 3"/><polyline points="${pts(P90)}" fill="none" stroke="#7A8C82" stroke-dasharray="4 3"/><polyline points="${pts(P50)}" fill="none" stroke="#33423A" stroke-width="1.5"/>`;
+  const lab=(arr,t)=>`<text x="${X(40)+3}" y="${Y(arr[arr.length-1])+3}" fill="#33423A" font-size="9.5">${t}</text>`;
+  s+=lab(P90,'P90')+lab(P50,'P50')+lab(P10,'P10');
+  s+=`<text x="${X(10.5)}" y="${T+12}" fill="#33423A" font-size="11" font-weight="600">${cat} · faixa P${pl}–P${ph}</text>`;
+  if(gd!==null&&!isNaN(gd)&&gn!==null){ const g=Math.min(40,gd/7); if(g>=10) s+=`<circle cx="${X(g)}" cy="${Y(gn)}" r="5.5" fill="#B42318" stroke="#fff" stroke-width="2"/>`; }
   el.innerHTML=s+`</svg>`;
 }
 
