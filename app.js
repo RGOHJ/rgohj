@@ -101,8 +101,8 @@ function calcIG(){
   const dppD=dum!==null?dum+280:null, dppU=hasUS?ud-gUS+280:null;
   const dumLine = hasDUM ? `IG DUM: ${ga(ref-dum).short} | DUM: ${fmtDate(dum,false)}` : '';
   const usLine  = hasUS  ? `IG US: ${ga(ref-(ud-gUS)).short} | US: ${fmtDate(ud,false)} com ${usTxt}` : '';
-  if(hasDUM && !hasUS){ const b=datingBlock(dum,ref,'DUM'); return showRes('ig-res',b.html+warn,`${dumLine}\nDPP (DUM): ${fmtDate(dppD,false)}`); }
-  if(hasUS && !hasDUM){ const b=datingBlock(ud-gUS,ref,`US de ${fmtDate(ud,false)} (${usTxt})`); return showRes('ig-res',b.html+warn,`${usLine}\nDPP (US): ${fmtDate(dppU,false)}`); }
+  if(hasDUM && !hasUS){ const b=datingBlock(dum,ref,'DUM'); return showRes('ig-res',b.html+warn,`${dumLine} | DPP (DUM): ${fmtDate(dppD,false)}`); }
+  if(hasUS && !hasDUM){ const b=datingBlock(ud-gUS,ref,`US de ${fmtDate(ud,false)} (${usTxt})`); return showRes('ig-res',b.html+warn,`${usLine} | DPP (US): ${fmtDate(dppU,false)}`); }
   // ambos → ACOG
   const gDUM=ud-dum;
   if(gDUM<0) return errRes('ig-res','A data do US é anterior à DUM — confira as datas.');
@@ -114,15 +114,17 @@ function calcIG(){
   if(gDUM>=154) extra+=`<div class="alert warn">Primeiro US com 22 semanas ou mais: gestação com <b>datação subótima</b> (ACOG).</div>`;
   const rec = redata ? 'Datar pelo US' : 'Datar pela DUM';
   const kd=keyDates(start).map(([x,y])=>`<dt>${x}</dt><dd>${y}</dd>`).join('');
-  const html=`<dl class="kv ig-kv"><dt>IG DUM</dt><dd>${ga(ref-dum).short}</dd><dt>IG US</dt><dd>${ga(ref-(ud-gUS)).short}</dd></dl>
-    <div class="ig-rec ${redata?'us':'dum'}">▶ ${rec} <span>(ACOG)</span></div>
-    <dl class="kv"><dt>DPP (${redata?'US':'DUM'})</dt><dd>${fmtDate(start+280)}</dd></dl>${extra}${warn}
+  const dppTxt = `DPP (${redata?'US':'DUM'}): ${fmtDate(start+280,false)}`;
+  const rowD = `<div class="ig-row${redata?'':' sel'}"><b>IG DUM</b> <span class="v">${ga(ref-dum).short}</span> <span class="d">| DUM: ${fmtDate(dum,false)}${redata?'':` | ${dppTxt}`}</span></div>`;
+  const rowU = `<div class="ig-row${redata?' sel':''}"><b>IG US</b> <span class="v">${ga(ref-(ud-gUS)).short}</span> <span class="d">| US: ${fmtDate(ud,false)} com ${usTxt}${redata?` | ${dppTxt}`:''}</span></div>`;
+  const html=`${rowD}${rowU}
+    <div class="ig-rec ${redata?'us':'dum'}">▶ ${rec} <span>(ACOG)</span></div>${extra}${warn}
     <details style="margin-top:10px"><summary style="cursor:pointer;color:var(--g700);font-weight:600">Datas importantes</summary><dl class="kv" style="margin-top:8px;font-size:14px">${kd}</dl></details>
     <div class="ref" style="margin-top:10px">Na data do US: DUM ${ga(gDUM).short} × US ${usTxt} — diferença de ${adiff} dia${adiff===1?'':'s'}. ACOG (${faixa}): redatar se diferença &gt; ${lim} dias.</div>`;
   const mark = redata ? ' (datar pelo US — usar esta IG)' : ' (datar pela DUM — usar esta IG)';
   const copy = redata
-    ? `${dumLine}\n${usLine}${mark}\nDPP (US): ${fmtDate(dppU,false)}`
-    : `${dumLine}${mark}\n${usLine}\nDPP (DUM): ${fmtDate(dppD,false)}`;
+    ? `${dumLine}\n${usLine}${mark} | ${dppTxt}`
+    : `${dumLine}${mark} | ${dppTxt}\n${usLine}`;
   showRes('ig-res',html,copy);
 }
 
