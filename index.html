@@ -172,6 +172,10 @@ footer.disc{font-size:12px;color:var(--muted);margin-top:30px;border-top:1px sol
 .fx th{color:var(--muted);font-size:12px}
 .fx code{font-size:12.5px;background:var(--g50);padding:1px 4px;border-radius:4px}
 .bf-used{font-size:14px;margin:6px 0}
+.pc-line{display:flex;align-items:flex-end;gap:14px;margin-bottom:10px}
+.pc-line .f{flex:0 1 200px}
+.pc-out{flex:1;min-height:42px;display:flex;align-items:center;gap:10px;font-family:var(--head);font-size:22px;font-weight:600;color:var(--g900)}
+.pc-out .tag{font-family:"Inter",system-ui,sans-serif;white-space:nowrap}
 .bibbox{margin-top:18px}
 .bibbox h2{font-size:16px}
 .bibg{margin-top:10px;font-size:13px;color:var(--ink)}
@@ -276,7 +280,7 @@ table.gl tr.tot td{font-weight:700;border-top:2px solid var(--line)}
   <a href="#inicio"><span class="ico">🏠</span>Início</a>
   <div class="grp">Obstetrícia</div>
   <a href="#datacao"><span class="ico">📅</span>Idade gestacional</a>
-  <a href="#outros-ig" style="padding-left:44px;font-size:14px">Outros métodos de IG</a>
+  <a href="#pct-peso-ca"><span class="ico">📊</span>Percentil Peso CA</a>
   <a href="#biometria"><span class="ico">📈</span>Biometria e peso fetal</a>
   <a href="#doppler"><span class="ico">🩺</span>Doppler e RCF</a>
   <a href="#au"><span class="ico">📏</span>Altura uterina</a>
@@ -376,6 +380,23 @@ table.gl tr.tot td{font-weight:700;border-top:2px solid var(--line)}
   </div>
 </section>
 
+<!-- ===================== PERCENTIL PESO CA ===================== -->
+<section class="page" id="pct-peso-ca">
+  <h1>Percentil Peso CA</h1>
+  <p class="lead">Percentil do peso fetal estimado e da circunferência abdominal (Hadlock).</p>
+  <div class="cards">
+    <div class="card wide" style="max-width:640px">
+      <div class="row">
+        <div class="f sm"><label>IG (semanas)</label><input type="number" id="pc-s" min="14" max="42" inputmode="numeric"></div>
+        <div class="f sm"><label>dias</label><input type="number" id="pc-d" min="0" max="6" inputmode="numeric"></div>
+      </div>
+      <div class="pc-line"><div class="f"><label>PFE</label><div class="unit"><input type="number" id="pc-pfe" inputmode="numeric"><span>g</span></div></div><div class="pc-out" id="pc-pfe-o"></div></div>
+      <div class="pc-line"><div class="f"><label>CA</label><div class="unit"><input type="number" id="pc-ca" step="0.1" inputmode="decimal"><span>mm</span></div></div><div class="pc-out" id="pc-ca-o"></div></div>
+      <div class="row" style="margin-top:10px;gap:8px"><button class="btn ghost small" type="button" id="pc-copy" style="display:none">📋 Copiar</button><button class="btn ghost small" type="button" id="pc-clear">Limpar</button></div>
+    </div>
+  </div>
+</section>
+
 <!-- ===================== BIOMETRIA ===================== -->
 <section class="page" id="biometria">
   <h1>Biometria e peso fetal</h1>
@@ -402,6 +423,7 @@ table.gl tr.tot td{font-weight:700;border-top:2px solid var(--line)}
         <div class="f" style="flex:2 1 260px"><label>&nbsp;</label><div class="note" style="margin:0">Com as 4 medidas preenchidas, o PFE é calculado (Hadlock DBP+CC+CA+CF). Sem elas, informe o PFE do laudo para obter o percentil.</div></div>
       </div>
       <div class="res" id="bio-res"></div>
+      <button class="btn ghost small" type="button" id="bio-clear" style="margin-top:10px">Limpar</button>
       <div class="ref">Biometria: Hadlock FP et al. Radiology 1984;152:497-501 (DP constantes: DBP 3 mm; CC 10 mm; CA 13,4 mm; CF 3 mm). PFE: Hadlock FP et al. Am J Obstet Gynecol 1985;151:333-7 (DBP, CC, CA, CF). Percentis do PFE: Hadlock FP et al. Radiology 1991;181:129-33 (ln PFE = 0,578 + 0,332·IG − 0,00354·IG²; DP 12,7%).</div>
     </div>
   </div>

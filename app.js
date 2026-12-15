@@ -201,7 +201,7 @@ function calcAU(){
   if(c){
     let tg; if(au<c[0]) tg=['Abaixo do p10','warn']; else if(au>c[1]) tg=['Acima do p90','warn']; else tg=['Adequada (p10–p90)','ok'];
     const cm=(c[0]+c[1])/2, csd=(c[1]-c[0])/(2*1.2816), cz=(au-cm)/csd, cp=normCdf(cz)*100;
-    html+=`<div><b>${pctLabel(cp)}</b> <span class="note">(percentil estimado)</span> &nbsp;<span class="tag ${tg[1]}">${tg[0]}</span></div>${gauge(cz)}
+    html+=`<div><b>${pctLabel(cp)}</b> &nbsp;<span class="tag ${tg[1]}">${tg[0]}</span></div>${gauge(cz)}
       <div class="note" style="margin-top:0">p10 ${c[0]} cm · p90 ${c[1]} cm (${w} semanas). Percentil estimado supondo distribuição normal entre p10 e p90 da curva.</div>`;
     copy+=`CLAP ${tg[0].toLowerCase()} (p10 ${c[0]}–p90 ${c[1]} cm; ${pctLabel(cp)} estimado); `;
   } else { html+=`<div class="note">Curva do CLAP disponível de 13 a 40 semanas.</div>`; }
@@ -406,7 +406,8 @@ function route(){
   const id=(location.hash||'#inicio').slice(1);
   const page=$(id)&&$(id).classList.contains('page')?id:'inicio';
   document.querySelectorAll('section.page').forEach(s=>s.classList.toggle('active',s.id===page));
-  document.querySelectorAll('nav.side a').forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#'+page));
+  const navp = page==='outros-ig' ? 'datacao' : page;
+  document.querySelectorAll('nav.side a').forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#'+navp));
   document.body.classList.remove('navopen');
   window.scrollTo(0,0);
 }
@@ -422,6 +423,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   segmented('ig-mode',v=>{ igMode=v; $('ig-igrow').style.display=v==='ig'?'':'none'; $('ig-ccnrow').style.display=v==='ccn'?'':'none'; calcIG(); });
   $('ig-clear').onclick=()=>{ ['ig-dum','ig-usd','ig-s','ig-d','ig-ccn'].forEach(i=>$(i).value=''); calcIG(); };
   on(['bio-s','bio-d','bio-dbp','bio-cc','bio-ca','bio-cf','bio-pfe'],calcBio);
+  $('bio-clear').onclick=()=>{ ['bio-s','bio-d','bio-dbp','bio-cc','bio-ca','bio-cf','bio-pfe'].forEach(i=>$(i).value=''); calcBio(); };
   on(['au-s','au-d','au-cm'],calcAU); drawAU(null,null);
   on(['gl-n','gl-a','gl-t'],calcGL);
   on(['imc-p','imc-h'],calcIMC);

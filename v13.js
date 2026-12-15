@@ -31,6 +31,7 @@ const BIB = {
 const PAGE_BIB = {
   datacao:[['Critérios de redatação (DUM × US) e datação por reprodução assistida',['acog700']],['IG pelo CCN',['robinson']]],
   'outros-ig':[['DUM, US, DPP, FIV e concepção',['acog700']],['CCN — Robinson',['robinson']],['CCN — INTERGROWTH-21st',['ig21crl']],['Saco gestacional (SG)',['daya']],['Biometria fetal (BF)',['hadlock84']]],
+  'pct-peso-ca':[['Percentil do peso fetal',['hadlock91']],['Percentil da circunferência abdominal',['hadlock84']]],
   biometria:[['Percentis de DBP, CC, CA e CF',['hadlock84']],['Peso fetal estimado',['hadlock85']],['Percentil do peso fetal',['hadlock91']]],
   doppler:[['IP da artéria umbilical, da ACM e RCP',['ciobanu']],['IP médio das artérias uterinas',['gomez']],['Estadiamento da RCF',['bcnatal','figueras']],['Peso fetal e percentil (cartão de RCF)',['hadlock85','hadlock91']]],
   au:[['Curva CLAP / Ministério da Saúde',['fescina']],['INTERGROWTH-21st',['ig21sfh']]],
@@ -108,11 +109,14 @@ const OIG = [
    calc(){ const d=dayOf('o-ccn-dt'), mm=num('o-ccn'); if(d===null||mm===null||mm<=0) return null;
      const r=Math.round(ccnDays(mm)), i=Math.round(ig21CRL(mm)); const w=[];
      if(mm>84) w.push('Robinson: CCN &gt; 84 mm, fora da faixa recomendada.');
-     if(mm<15||mm>95) w.push('INTERGROWTH-21st: equação derivada para CCN de 15 a 95 mm.');
-     return {multi:[{g:r,lab:'CCN (Robinson)',start:d-r},{g:i,lab:'CCN (INTERGROWTH-21st)',start:d-i,pm:`± ${Math.round(2*ig21CRLsd(mm))} dias (2 DP)`}],
+     if(mm>95) w.push('INTERGROWTH-21st: equação derivada para CCN de 15 a 95 mm.');
+     const mult=[{g:r,lab:'CCN (Robinson)',start:d-r}];
+     if(mm>=15) mult.push({g:i,lab:'CCN (INTERGROWTH-21st)',start:d-i,pm:`± ${Math.round(2*ig21CRLsd(mm))} dias (2 DP)`});
+     else w.push('INTERGROWTH-21st não calculado: válido a partir de 15 mm de CCN (abaixo disso superestima a IG).');
+     return {multi:mult,
        exam:d, meas:`CCN ${f1(mm)} mm`, warn:w}; },
    fx:`<b>Robinson & Fleming (1975):</b> IG (dias) = 8,052 × √CCN(mm) + 23,73.<br><b>INTERGROWTH-21st (2014):</b> IG (dias) = 40,9041 + 3,21585 × CCN<sup>0,5</sup> + 0,348956 × CCN; DP (dias) = 2,39102 + 0,0193474 × CCN.`,
-   tb:()=>`<table><tr><th>CCN (mm)</th><th>Robinson</th><th>INTERGROWTH</th></tr>${[5,10,15,20,25,30,35,40,45,50,55,60,65,70,75,80,84].map(m=>`<tr><td>${m}</td><td>${ga(Math.round(ccnDays(m))).short}</td><td>${ga(Math.round(ig21CRL(m))).short}</td></tr>`).join('')}</table>`},
+   tb:()=>`<table><tr><th>CCN (mm)</th><th>Robinson</th><th>INTERGROWTH</th></tr>${[5,10].map(m=>`<tr><td>${m}</td><td>${ga(Math.round(ccnDays(m))).short}</td><td>—</td></tr>`).join('')}${[15,20,25,30,35,40,45,50,55,60,65,70,75,80,84].map(m=>`<tr><td>${m}</td><td>${ga(Math.round(ccnDays(m))).short}</td><td>${ga(Math.round(ig21CRL(m))).short}</td></tr>`).join('')}</table>`},
   {id:'sg', lab:'SG', title:'Saco gestacional — diâmetro médio (antes de ver o embrião)',
    html:`<div class="row">${EXAM('o-sg-dt')}</div><div class="row">${FIELD_NUM('o-sg1','Diâmetro 1','mm')}${FIELD_NUM('o-sg2','Diâmetro 2','mm')}${FIELD_NUM('o-sg3','Diâmetro 3','mm')}</div><div class="note" style="margin-top:-4px">Informe os 3 diâmetros (o app calcula a média) ou só o diâmetro médio no 1º campo.</div>`,
    calc(){ const d=dayOf('o-sg-dt'); const v=['o-sg1','o-sg2','o-sg3'].map(num).filter(x=>x!==null&&x>0); if(d===null||!v.length) return null;
@@ -210,13 +214,18 @@ Regras:
 const GP_COLS=[['jejum','Jejum','pre'],['poscafe','Pós-café','pos'],['prealmoco','Pré-almoço','pre'],['posalmoco','Pós-almoço','pos'],['prejantar','Pré-jantar','pre'],['posjantar','Pós-jantar','pos'],['madrugada','Madrugada','pre']];
 let gpPP='1';
 function gpParse(txt){
-  const lines=String(txt).split(/\r?\n/).map(l=>l.trim()).filter(Boolean);
+  let t=String(txt).replace(/[\u00a0\u200b\ufeff]/g,' ').replace(/[`*]/g,'');
+  t=t.replace(/\s*(DATA\s*[;|\t])/i,'\n$1').replace(/\s+(POS-?PRANDIAL\s*:)/i,'\n$1');
+  t=t.replace(/[ \t]+(?=\d{1,2}\/\d{1,2}(?:\/\d{2,4})?\s*[;|\t])/g,'\n');   // linhas grudadas
+  const lines=t.split(/\r\n|\r|\n|\u2028|\u2029/).map(l=>l.trim()).filter(Boolean);
   const nk=(x)=>stripAcc(x.toLowerCase()).replace(/[^a-z]/g,'');
   let pp=null, header=null, rows=[], bad=0;
   lines.forEach(l=>{
     const n=nk(l);
     if(/^posprandial/.test(n)){ const m=l.match(/([12])\s*h/i); pp=m?m[1]:'?'; return; }
-    const parts=l.split(/[;\t|]/).map(x=>x.trim());
+    let parts=l.split(/[;\t|]/).map(x=>x.trim());
+    if(/^\|/.test(l)){ parts=parts.slice(1); if(parts.length&&parts[parts.length-1]==='') parts.pop(); }
+    if(parts.every(x=>/^:?-+:?$/.test(x)||x==='')) return;   // separador de tabela markdown
     if(parts.length>1 && nk(parts[0])==='data'){ header=parts.map(nk); return; }
     if(header && parts.length>1){
       const dm=parts[0].match(/^(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?$/);
@@ -306,6 +315,24 @@ function drawGW(cat, gd, gn){
 }
 
 /* =====================================================================
+   PERCENTIL PESO CA
+   ===================================================================== */
+function calcPC(){
+  const gd=gaDaysFrom('pc-s','pc-d'), pfe=num('pc-pfe'), ca=num('pc-ca'), cp=[];
+  const out=(id,p,isW)=>{ const sh=p<3?['< p3','bad']:p<10?['< p10','warn']:p>97?['> p97','bad']:p>90?['> p90','warn']:['Adequado','ok'];
+    if(isW) sh[0]= p<3?'PIG < p3': p<10?'PIG': p>90?'GIG':'AIG';
+    $(id).innerHTML=`${pctLabel(p)} <span class="tag ${sh[1]}">${sh[0]}</span>`; return pctLabel(p); };
+  $('pc-pfe-o').innerHTML=''; $('pc-ca-o').innerHTML='';
+  const ok=gd!==null&&!isNaN(gd);
+  if(gd!==null&&isNaN(gd)) $('pc-pfe-o').innerHTML='<span class="note">Dias: 0 a 6</span>';
+  if(ok){ const g=gd/7;
+    if(pfe!==null&&pfe>0){ const m=efwMean1991(g); cp.push(`PFE ${f0(pfe)} g (${out('pc-pfe-o',normCdf((pfe-m)/(0.127*m))*100,true)})`); }
+    if(ca!==null&&ca>0){ const m=HAD.ca.mean(g)*10; cp.push(`CA ${f1(ca)} mm (${out('pc-ca-o',normCdf((ca-m)/(HAD.ca.sd*10))*100,false)})`); } }
+  const txt=cp.length?`IG ${ga(gd).short}: ${cp.join('; ')} — Hadlock.`:'';
+  $('pc-copy').style.display=txt?'':'none'; $('pc-copy').onclick=()=>copyText(txt);
+}
+
+/* =====================================================================
    INICIALIZAÇÃO
    ===================================================================== */
 document.addEventListener('DOMContentLoaded',()=>{
@@ -326,5 +353,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   $('gp-clear').onclick=()=>{ $('gp-txt').value=''; $('gp-from').value=''; showRes('gp-res'); };
   // ganho de peso
   on(['gw-s','gw-d','gw-p'],calcGW); calcGW();
+  on(['pc-s','pc-d','pc-pfe','pc-ca'],calcPC);
+  $('pc-clear').onclick=()=>{ ['pc-s','pc-d','pc-pfe','pc-ca'].forEach(i=>$(i).value=''); calcPC(); };
   renderBib();
 });
