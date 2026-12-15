@@ -121,10 +121,9 @@ function calcIG(){
     <div class="ig-rec ${redata?'us':'dum'}">▶ ${rec} <span>(ACOG)</span></div>${extra}${warn}
     <details style="margin-top:10px"><summary style="cursor:pointer;color:var(--g700);font-weight:600">Datas importantes</summary><dl class="kv" style="margin-top:8px;font-size:14px">${kd}</dl></details>
     <div class="ref" style="margin-top:10px">Na data do US: DUM ${ga(gDUM).short} × US ${usTxt} — diferença de ${adiff} dia${adiff===1?'':'s'}. ACOG (${faixa}): redatar se diferença &gt; ${lim} dias.</div>`;
-  const mark = redata ? ' (datar pelo US — usar esta IG)' : ' (datar pela DUM — usar esta IG)';
-  const copy = redata
-    ? `${dumLine}\n${usLine}${mark} | ${dppTxt}`
-    : `${dumLine}${mark} | ${dppTxt}\n${usLine}`;
+  const lineD=`${dumLine} | DPP (DUM): ${fmtDate(dppD,false)}${redata?'':' (datar pela DUM)'}`;
+  const lineU=`${usLine} | DPP (US): ${fmtDate(dppU,false)}${redata?' (datar pelo US)':''}`;
+  const copy=`${lineD}\n${lineU}`;
   showRes('ig-res',html,copy);
 }
 
