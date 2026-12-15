@@ -148,6 +148,10 @@ table.bio td input{min-height:38px;padding:7px 9px}
 footer.disc{font-size:12px;color:var(--muted);margin-top:30px;border-top:1px solid var(--line);padding-top:12px}
 
 .ig-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.ig-kv{font-size:19px!important;gap:4px 18px!important}.ig-kv dd{font-family:var(--head);font-size:22px;color:var(--g900)}
+.ig-rec{margin:12px 0 8px;font-family:var(--head);font-weight:600;font-size:20px;padding:10px 14px;border-radius:10px}
+.ig-rec span{font-weight:400;font-size:15px;opacity:.8}
+.ig-rec.us{background:var(--warnbg);color:#7A4A00}.ig-rec.dum{background:var(--okbg);color:var(--g900)}
 .ig-box{border:1px solid var(--line);border-radius:12px;padding:14px 14px 4px;background:var(--g50)}
 @media (max-width:700px){.ig-grid{grid-template-columns:1fr}}
 /* ---------- voz ---------- */
@@ -275,7 +279,7 @@ footer.disc{font-size:12px;color:var(--muted);margin-top:30px;border-top:1px sol
 <!-- ===================== DATAÇÃO ===================== -->
 <section class="page" id="datacao">
   <h1>Idade gestacional</h1>
-  <p class="lead">Informe a DUM, o ultrassom ou os dois. Com os dois, o app compara e indica qual datação adotar (critérios ACOG).</p>
+  <p class="lead">Informe a DUM, o US ou os dois. Com os dois, o app compara e indica qual datação adotar (critérios ACOG).</p>
   <div class="cards">
     <div class="card wide">
       <div class="ig-grid">
@@ -284,9 +288,9 @@ footer.disc{font-size:12px;color:var(--muted);margin-top:30px;border-top:1px sol
           <div class="row"><div class="f"><label>Data da última menstruação</label><input type="date" id="ig-dum"></div></div>
         </div>
         <div class="ig-box">
-          <h2>Ultrassom <span style="font-weight:400;font-size:14px;color:var(--muted)">(o mais precoce)</span></h2>
-          <div class="row"><div class="f"><label>Data do USG</label><input type="date" id="ig-usd"></div></div>
-          <div class="row"><div class="seg" id="ig-mode"><button data-v="ig" class="on">IG no USG</button><button data-v="ccn">CCN</button></div></div>
+          <h2>US <span style="font-weight:400;font-size:14px;color:var(--muted)">(o mais precoce)</span></h2>
+          <div class="row"><div class="f"><label>Data do US</label><input type="date" id="ig-usd"></div></div>
+          <div class="row"><div class="seg" id="ig-mode"><button data-v="ig" class="on">IG no US</button><button data-v="ccn">CCN</button></div></div>
           <div class="row" id="ig-igrow">
             <div class="f sm"><label>semanas</label><input type="number" id="ig-s" min="4" max="42" inputmode="numeric"></div>
             <div class="f sm"><label>dias</label><input type="number" id="ig-d" min="0" max="6" inputmode="numeric"></div>
@@ -301,7 +305,7 @@ footer.disc{font-size:12px;color:var(--muted);margin-top:30px;border-top:1px sol
         <button class="btn ghost small" id="ig-clear" type="button" style="margin-bottom:4px">Limpar</button>
       </div>
       <div class="res" id="ig-res"></div>
-      <div class="ref">Critérios de redatação: ACOG Committee Opinion nº 700 (faixa definida pela IG da DUM na data do USG). CCN: Robinson & Fleming, recomendado até 84 mm. Gestações por reprodução assistida: datar pela data da transferência embrionária.</div>
+      <div class="ref">Critérios de redatação: ACOG Committee Opinion nº 700 (faixa definida pela IG da DUM na data do US). CCN: Robinson & Fleming, recomendado até 84 mm. Gestações por reprodução assistida: datar pela data da transferência embrionária.</div>
     </div>
   </div>
 </section>
@@ -602,7 +606,7 @@ footer.disc{font-size:12px;color:var(--muted);margin-top:30px;border-top:1px sol
   </div>
   <p class="vz-hint" id="vz-hint"></p>
   <textarea id="vz-txt" placeholder="O que você falar aparece aqui — ou digite / cole a frase"></textarea>
-  <div class="vz-row"><button class="btn small" id="vz-go" type="button">Aplicar</button><span class="note" style="margin:0">Não diga o nome da paciente.</span></div>
+  <div class="vz-row"><button class="btn" id="vz-go" type="button" style="padding:12px 26px;font-size:16px">Aplicar</button><span class="note" style="margin:0">Não diga o nome da paciente.</span></div>
   <div id="vz-out"></div>
 </div>
 <div id="print-area"></div>

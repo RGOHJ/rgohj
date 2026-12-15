@@ -131,11 +131,11 @@ const VOZ = {
       // limpa o cartão: só vale o que foi falado agora
       ['ig-dum','ig-usd','ig-s','ig-d','ig-ccn'].forEach(id=>{ const el=$(id); if(el) el.value=''; });
       if(dum!==null){ setv('ig-dum',isoOf(dum)); got.push(`DUM ${fd(dum)}`); }
-      if(usd!==null){ setv('ig-usd',isoOf(usd)); got.push(`USG ${fd(usd)}`); }
-      if(gd!==null){ document.querySelector('#ig-mode button[data-v="ig"]').click(); setGA('ig-s','ig-d',gd); got.push(`IG no USG ${ga(gd).short}`); }
+      if(usd!==null){ setv('ig-usd',isoOf(usd)); got.push(`US ${fd(usd)}`); }
+      if(gd!==null){ document.querySelector('#ig-mode button[data-v="ig"]').click(); setGA('ig-s','ig-d',gd); got.push(`IG no US ${ga(gd).short}`); }
       else if(ccn!==null){ document.querySelector('#ig-mode button[data-v="ccn"]').click(); setv('ig-ccn',ccn); got.push(`CCN ${f1(ccn)} mm`); }
-      if(usd===null && (gd!==null||ccn!==null)) warn.push('Faltou a data do ultrassom.');
-      if(usd!==null && gd===null && ccn===null) warn.push('Faltou a IG (ou o CCN) do ultrassom.');
+      if(usd===null && (gd!==null||ccn!==null)) warn.push('Faltou a data do US.');
+      if(usd!==null && gd===null && ccn===null) warn.push('Faltou a IG (ou o CCN) do US.');
       focus='ig-res';
       return {got,warn,focus};
     }
@@ -279,6 +279,7 @@ function voiceApply(raw){
   r.warn.forEach(w=>html+=`<div class="alert warn" style="margin-top:8px">${w}</div>`);
   if(r.got.length) html+=`<div class="note">Confira os campos preenchidos e o resultado na tela.</div>`;
   box.innerHTML=html;
+  if(r.got.length && !r.warn.length) setTimeout(closeVoice,350);
   if(r.got.length && r.focus && $(r.focus)){ setTimeout(()=>{ const el=$(r.focus).closest('.card')||$(r.focus); el.scrollIntoView({behavior:'smooth',block:'center'}); el.classList.add('vz-flash'); setTimeout(()=>el.classList.remove('vz-flash'),1600); },150); }
 }
 function setListening(on){

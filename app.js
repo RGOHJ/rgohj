@@ -98,28 +98,31 @@ function calcIG(){
     if(ud===null&&gUS!==null) return showRes('ig-res',`<div class="note" style="margin:0">Informe a data do ultrassom.</div>`);
     return showRes('ig-res');
   }
+  const dppD=dum!==null?dum+280:null, dppU=hasUS?ud-gUS+280:null;
   const dumLine = hasDUM ? `IG DUM: ${ga(ref-dum).short} | DUM: ${fmtDate(dum,false)}` : '';
   const usLine  = hasUS  ? `IG US: ${ga(ref-(ud-gUS)).short} | US: ${fmtDate(ud,false)} com ${usTxt}` : '';
-  if(hasDUM && !hasUS){ const b=datingBlock(dum,ref,'DUM'); return showRes('ig-res',b.html+warn,`${dumLine}\nDPP: ${fmtDate(dum+280,false)} (DUM)`); }
-  if(hasUS && !hasDUM){ const b=datingBlock(ud-gUS,ref,`USG de ${fmtDate(ud,false)} (${usTxt})`); return showRes('ig-res',b.html+warn,`${usLine}\nDPP: ${fmtDate(ud-gUS+280,false)} (USG)`); }
+  if(hasDUM && !hasUS){ const b=datingBlock(dum,ref,'DUM'); return showRes('ig-res',b.html+warn,`${dumLine}\nDPP (DUM): ${fmtDate(dppD,false)}`); }
+  if(hasUS && !hasDUM){ const b=datingBlock(ud-gUS,ref,`US de ${fmtDate(ud,false)} (${usTxt})`); return showRes('ig-res',b.html+warn,`${usLine}\nDPP (US): ${fmtDate(dppU,false)}`); }
   // ambos → ACOG
   const gDUM=ud-dum;
-  if(gDUM<0) return errRes('ig-res','A data do USG é anterior à DUM — confira as datas.');
+  if(gDUM<0) return errRes('ig-res','A data do US é anterior à DUM — confira as datas.');
   const diff=gUS-gDUM, adiff=Math.abs(diff);
   const [lim,faixa]=acogThreshold(gDUM);
   const redata=adiff>lim;
   const start=redata? ud-gUS : dum;
-  const origem=redata? `USG de ${fmtDate(ud,false)}` : 'DUM (confirmada pelo USG)';
-  const b=datingBlock(start,ref,origem);
   let extra='';
-  if(gDUM>=154) extra+=`<div class="alert warn">Primeiro USG com 22 semanas ou mais: gestação com <b>datação subótima</b> (ACOG).</div>`;
-  const html=`<div style="margin-bottom:10px">${redata?'<span class="tag warn">Recomendação: usar a IG do ULTRASSOM</span>':'<span class="tag ok">Recomendação: usar a IG da DUM</span>'}</div>
-    <dl class="kv"><dt>IG hoje pela DUM</dt><dd>${ga(ref-dum).short} · DPP ${fmtDate(dum+280,false)}</dd>
-    <dt>IG hoje pelo USG</dt><dd>${ga(ref-(ud-gUS)).short} · DPP ${fmtDate(ud-gUS+280,false)}</dd>
-    <dt>Na data do USG</dt><dd>DUM ${ga(gDUM).short} × USG ${usTxt} → diferença de ${adiff} dia${adiff===1?'':'s'}</dd>
-    <dt>Critério ACOG (${faixa})</dt><dd>redatar se diferença &gt; ${lim} dias</dd></dl>${extra}${warn}
-    <hr style="border:0;border-top:1px solid var(--line);margin:12px 0"><div class="note" style="margin:0 0 4px">Datação adotada</div>${b.html}`;
-  const copy=`${dumLine}\n${usLine}\nDatação adotada (ACOG): ${redata?'USG':'DUM'} — IG ${ga(ref-start).short}, DPP ${fmtDate(start+280,false)}`;
+  if(gDUM>=154) extra+=`<div class="alert warn">Primeiro US com 22 semanas ou mais: gestação com <b>datação subótima</b> (ACOG).</div>`;
+  const rec = redata ? 'Datar pelo US' : 'Datar pela DUM';
+  const kd=keyDates(start).map(([x,y])=>`<dt>${x}</dt><dd>${y}</dd>`).join('');
+  const html=`<dl class="kv ig-kv"><dt>IG DUM</dt><dd>${ga(ref-dum).short}</dd><dt>IG US</dt><dd>${ga(ref-(ud-gUS)).short}</dd></dl>
+    <div class="ig-rec ${redata?'us':'dum'}">▶ ${rec} <span>(ACOG)</span></div>
+    <dl class="kv"><dt>DPP (${redata?'US':'DUM'})</dt><dd>${fmtDate(start+280)}</dd></dl>${extra}${warn}
+    <details style="margin-top:10px"><summary style="cursor:pointer;color:var(--g700);font-weight:600">Datas importantes</summary><dl class="kv" style="margin-top:8px;font-size:14px">${kd}</dl></details>
+    <div class="ref" style="margin-top:10px">Na data do US: DUM ${ga(gDUM).short} × US ${usTxt} — diferença de ${adiff} dia${adiff===1?'':'s'}. ACOG (${faixa}): redatar se diferença &gt; ${lim} dias.</div>`;
+  const mark = redata ? ' (datar pelo US — usar esta IG)' : ' (datar pela DUM — usar esta IG)';
+  const copy = redata
+    ? `${dumLine}\n${usLine}${mark}\nDPP (US): ${fmtDate(dppU,false)}`
+    : `${dumLine}${mark}\n${usLine}\nDPP (DUM): ${fmtDate(dppD,false)}`;
   showRes('ig-res',html,copy);
 }
 
