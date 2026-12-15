@@ -12,10 +12,6 @@ const BIB = {
   hadlock84:"Hadlock FP, Deter RL, Harrist RB, Park SK. Estimating fetal age: computer-assisted analysis of multiple fetal growth parameters. Radiology. 1984;152(2):497-501. doi: 10.1148/radiology.152.2.6739822. PMID: 6739822.",
   hadlock85:"Hadlock FP, Harrist RB, Sharman RS, Deter RL, Park SK. Estimation of fetal weight with the use of head, body, and femur measurements--a prospective study. Am J Obstet Gynecol. 1985;151(3):333-7. doi: 10.1016/0002-9378(85)90298-4. PMID: 3881966.",
   hadlock91:"Hadlock FP, Harrist RB, Martinez-Poyer J. In utero analysis of fetal growth: a sonographic weight standard. Radiology. 1991;181(1):129-33. doi: 10.1148/radiology.181.1.1887021. PMID: 1887021.",
-  rodsib:"Rodriguez-Sibaja MJ, Villar J, Ohuma EO, Napolitano R, Heyl S, Carvalho M, et al. Fetal cerebellar growth and Sylvian fissure maturation: international standards from Fetal Growth Longitudinal Study of INTERGROWTH-21st Project. Ultrasound Obstet Gynecol. 2021;57(4):614-623. doi: 10.1002/uog.22017. PMID: 32196791.",
-  self22:"Self A, Daher L, Schlussel M, Roberts N, Ioannou C, Papageorghiou AT. Second and third trimester estimation of gestational age using ultrasound or maternal symphysis-fundal height measurements: a systematic review. BJOG. 2022;129(9):1447-1458. doi: 10.1111/1471-0528.17123. PMID: 35157348.",
-  chatterjee:"Chatterjee MS, Izquierdo LA, Nevils B, Gilson GJ, Barada C. Fetal foot: evaluation of gestational age. TheFetus.net; 2002 [acesso em dez 2026]. Disponível em: https://thefetus.net/content/fetal-foot-evaluation-of-gestational-age",
-  mercer:"Mercer BM, Sklar S, Shariatmadar A, Gillieson MS, D'Alton ME. Fetal foot length as a predictor of gestational age. Am J Obstet Gynecol. 1987;156(2):350-5. doi: 10.1016/0002-9378(87)90282-1. PMID: 3548369.",
   ciobanu:"Ciobanu A, Wright A, Syngelaki A, Wright D, Akolekar R, Nicolaides KH. Fetal Medicine Foundation reference ranges for umbilical artery and middle cerebral artery pulsatility index and cerebroplacental ratio. Ultrasound Obstet Gynecol. 2019;53(4):465-472. doi: 10.1002/uog.20157. PMID: 30353583.",
   gomez:"Gómez O, Figueras F, Fernández S, Bennasar M, Martínez JM, Puerto B, et al. Reference ranges for uterine artery mean pulsatility index at 11-41 weeks of gestation. Ultrasound Obstet Gynecol. 2008;32(2):128-32. doi: 10.1002/uog.5315. PMID: 18457355.",
   figueras:"Figueras F, Gratacós E. Update on the diagnosis and classification of fetal growth restriction and proposal of a stage-based management protocol. Fetal Diagn Ther. 2014;36(2):86-98. doi: 10.1159/000357592. PMID: 24457811.",
@@ -34,7 +30,7 @@ const BIB = {
 };
 const PAGE_BIB = {
   datacao:[['Critérios de redatação (DUM × US) e datação por reprodução assistida',['acog700']],['IG pelo CCN',['robinson']]],
-  'outros-ig':[['DUM, US, DPP, FIV e concepção',['acog700']],['CCN — Robinson',['robinson']],['CCN — INTERGROWTH-21st',['ig21crl']],['Saco gestacional (SG)',['daya']],['Biometria fetal (BF)',['hadlock84']],['Diâmetro transverso do cerebelo (Cereb)',['rodsib','self22']],['Comprimento do pé (Pé)',['chatterjee','mercer']]],
+  'outros-ig':[['DUM, US, DPP, FIV e concepção',['acog700']],['CCN — Robinson',['robinson']],['CCN — INTERGROWTH-21st',['ig21crl']],['Saco gestacional (SG)',['daya']],['Biometria fetal (BF)',['hadlock84']]],
   biometria:[['Percentis de DBP, CC, CA e CF',['hadlock84']],['Peso fetal estimado',['hadlock85']],['Percentil do peso fetal',['hadlock91']]],
   doppler:[['IP da artéria umbilical, da ACM e RCP',['ciobanu']],['IP médio das artérias uterinas',['gomez']],['Estadiamento da RCF',['bcnatal','figueras']],['Peso fetal e percentil (cartão de RCF)',['hadlock85','hadlock91']]],
   au:[['Curva CLAP / Ministério da Saúde',['fescina']],['INTERGROWTH-21st',['ig21sfh']]],
@@ -68,35 +64,17 @@ function renderBib(){
 const sq=(x)=>x*x, cu=(x)=>x*x*x;
 /* Hadlock 1984 — IG (semanas) a partir de medidas em cm; DP em semanas */
 const HAD_GA = {
-  'DBP':        {f:m=>9.54+1.482*m.dbp+0.1676*sq(m.dbp), sd:1.36, tx:'9,54 + 1,482·DBP + 0,1676·DBP²'},
-  'CC':         {f:m=>8.96+0.540*m.cc+0.0003*cu(m.cc), sd:1.23, tx:'8,96 + 0,540·CC + 0,0003·CC³'},
-  'CA':         {f:m=>8.14+0.753*m.ca+0.0036*sq(m.ca), sd:1.31, tx:'8,14 + 0,753·CA + 0,0036·CA²'},
   'CF':         {f:m=>10.35+2.460*m.cf+0.170*sq(m.cf), sd:1.28, tx:'10,35 + 2,460·CF + 0,170·CF²'},
   'DBP+CC':     {f:m=>10.32+0.009*sq(m.cc)+1.32*m.dbp+0.00012*cu(m.cc), sd:1.21, tx:'10,32 + 0,009·CC² + 1,32·DBP + 0,00012·CC³'},
   'DBP+CA':     {f:m=>9.57+0.524*m.ca+0.122*sq(m.dbp), sd:1.18, tx:'9,57 + 0,524·CA + 0,122·DBP²'},
   'DBP+CF':     {f:m=>10.50+0.197*m.dbp*m.cf+0.95*m.cf+0.73*m.dbp, sd:1.10, tx:'10,50 + 0,197·DBP·CF + 0,95·CF + 0,73·DBP'},
   'CC+CA':      {f:m=>10.31+0.012*sq(m.cc)+0.385*m.ca, sd:1.15, tx:'10,31 + 0,012·CC² + 0,385·CA'},
   'CC+CF':      {f:m=>11.19+0.070*m.cc*m.cf+0.263*m.cc, sd:1.04, tx:'11,19 + 0,070·CC·CF + 0,263·CC'},
-  'CA+CF':      {f:m=>10.47+0.442*m.ca+0.314*sq(m.cf)-0.0121*cu(m.cf), sd:1.11, tx:'10,47 + 0,442·CA + 0,314·CF² − 0,0121·CF³'},
-  'DBP+CC+CA':  {f:m=>10.58+0.005*sq(m.cc)+0.3635*m.ca+0.02864*m.dbp*m.ca, sd:1.14, tx:'10,58 + 0,005·CC² + 0,3635·CA + 0,02864·DBP·CA'},
   'DBP+CC+CF':  {f:m=>11.38+0.070*m.cc*m.cf+0.98*m.dbp, sd:1.04, tx:'11,38 + 0,070·CC·CF + 0,98·DBP'},
   'DBP+CA+CF':  {f:m=>10.61+0.175*m.dbp*m.cf+0.297*m.ca+0.710*m.cf, sd:1.06, tx:'10,61 + 0,175·DBP·CF + 0,297·CA + 0,710·CF'},
-  'CC+CA+CF':   {f:m=>10.33+0.031*m.cc*m.cf+0.361*m.cc+0.0298*m.ca*m.cf, sd:1.03, tx:'10,33 + 0,031·CC·CF + 0,361·CC + 0,0298·CA·CF'},
-  'DBP+CC+CA+CF':{f:m=>10.85+0.060*m.cc*m.cf+0.67*m.dbp+0.168*m.ca, sd:1.02, tx:'10,85 + 0,060·CC·CF + 0,67·DBP + 0,168·CA'}
 };
-/* Comprimento do pé: p50 por semana (Chatterjee 2002), mm */
-const FOOT_P50 = {15:20,16:22,17:25,18:27,19:30,20:32,21:35,22:37,23:40,24:42,25:45,26:48,27:50,28:53,29:55,30:58,31:60,32:63,33:65,34:68,35:70,36:73,37:75,38:78,39:80,40:83};
-const FOOT_P5 = {15:14,16:17,17:19,18:22,19:24,20:27,21:29,22:32,23:35,24:37,25:40,26:42,27:45,28:47,29:50,30:52,31:55,32:57,33:60,34:62,35:65,36:67,37:70,38:72,39:75,40:77};
-const FOOT_P95= {15:25,16:28,17:30,18:33,19:35,20:38,21:40,22:43,23:45,24:48,25:50,26:53,27:55,28:58,29:61,30:63,31:66,32:68,33:71,34:73,35:76,36:78,37:81,38:83,39:86,40:88};
-function footGA(mm){ // → dias (interpolação linear do p50)
-  const ws=Object.keys(FOOT_P50).map(Number);
-  if(mm<FOOT_P50[15]||mm>FOOT_P50[40]) return null;
-  for(let i=0;i<ws.length-1;i++){ const a=FOOT_P50[ws[i]], b=FOOT_P50[ws[i+1]]; if(mm>=a&&mm<=b) return Math.round((ws[i]+(mm-a)/(b-a))*7); }
-  return null;
-}
 const ig21CRL=(mm)=>40.9041+3.21585*Math.sqrt(mm)+0.348956*mm;      // dias
 const ig21CRLsd=(mm)=>2.39102+0.0193474*mm;                            // dias
-const tcdGA=(mm)=>{ const c=mm/10; return 3.957113+8.154074*c-0.076187*c*c*c; }; // semanas
 
 const FIELD_DATE=(id,lab)=>`<div class="f" style="max-width:230px"><label>${lab}</label><input type="date" id="${id}"></div>`;
 const FIELD_NUM=(id,lab,unit,step='0.1')=>`<div class="f"><label>${lab}</label><div class="unit"><input type="number" id="${id}" step="${step}" inputmode="decimal"><span>${unit}</span></div></div>`;
@@ -146,33 +124,25 @@ const OIG = [
    tb:()=>`<table><tr><th>DMSG (mm)</th><th>IG</th></tr>${[2,4,6,8,10,12,14,16,18,20,22,25].map(m=>`<tr><td>${m}</td><td>${ga(m+30).short}</td></tr>`).join('')}</table>`},
   {id:'bf', lab:'BF', title:'Biometria fetal — Hadlock 1984 (DBP, CC, CA, CF)',
    html:`<div class="row">${EXAM('o-bf-dt')}</div><div class="row">${FIELD_NUM('o-bf-dbp','DBP','mm')}${FIELD_NUM('o-bf-cc','CC','mm')}${FIELD_NUM('o-bf-ca','CA','mm')}${FIELD_NUM('o-bf-cf','CF','mm')}</div>
-     <div class="row"><button class="btn small" type="button" id="o-bf-go">Calcular</button><span class="note" style="margin:0;align-self:center">Usa a combinação com todas as medidas preenchidas (1, 2, 3 ou 4).</span></div>`,
+     <div class="row"><button class="btn small" type="button" id="o-bf-go">Calcular</button><span class="note" style="margin:0;align-self:center">Usa a combinação com referência que tiver mais medidas: CF · DBP+CC · DBP+CA · DBP+CF · CC+CA · CC+CF · DBP+CC+CF · DBP+CA+CF.</span></div>`,
    calc(){ const d=dayOf('o-bf-dt'); if(d===null) return null;
      const m={}, used=[]; [['dbp','DBP'],['cc','CC'],['ca','CA'],['cf','CF']].forEach(([k,n])=>{ const v=num('o-bf-'+k); if(v!==null&&v>0){ m[k]=v/10; used.push(n);} });
      if(!used.length) return null;
-     const key=used.join('+'), eq=HAD_GA[key]; const wk=eq.f(m), g=Math.round(wk*7), pm=Math.round(2*eq.sd*7);
+     // combinações com equação conferida em fonte: escolhe a de mais medidas (empate → menor DP)
+     const cands=Object.keys(HAD_GA).filter(k=>k.split('+').every(n=>used.includes(n)));
+     if(!cands.length) return {err:`Sem equação de referência para ${used.join(' + ')}. Combinações disponíveis: ${Object.keys(HAD_GA).join(' · ')}.`};
+     const nmax=Math.max(...cands.map(k=>k.split('+').length));
+     const key=cands.filter(k=>k.split('+').length===nmax).sort((a,b)=>HAD_GA[a].sd-HAD_GA[b].sd)[0], eq=HAD_GA[key];
+     const wk=eq.f(m), g=Math.round(wk*7), pm=Math.round(2*eq.sd*7);
      const w=[]; if(wk<12||wk>42) w.push('Resultado fora da faixa de 12–42 semanas: confira as medidas (em mm).');
+     const nao=used.filter(n=>!key.split('+').includes(n));
+     if(nao.length) w.unshift(`Não usada(s): ${nao.join(', ')} — não há equação de referência que inclua todas as medidas informadas.`);
      w.push('Biometria no 2º/3º trimestre tem maior variabilidade; prefira a datação do 1º trimestre (ACOG).');
      return {multi:[{g,lab:`Biometria (${key})`,start:d-g,pm:`± ${ga(pm).short} (2 DP)`}], exam:d,
-       meas:used.map(n=>`${n} ${f1(m[n.toLowerCase()]*10)}`).join(', ')+' mm',
-       used:`<div class="bf-used">Medidas usadas: <b>${used.join(', ')}</b> · Fórmula: Hadlock 1984 (${key}) — IG (sem) = ${eq.tx} <span class="note">(medidas em cm)</span></div>`, warn:w}; },
-   fx:`<b>Hadlock 1984</b> — IG em semanas; medidas em <b>cm</b>. O app usa a equação da combinação de todas as medidas preenchidas.<br><table style="margin-top:6px"><tr><th style="text-align:left">Combinação</th><th style="text-align:left">IG (semanas)</th><th>DP (sem)</th></tr>${Object.entries(HAD_GA).map(([k,e])=>`<tr><td style="text-align:left">${k}</td><td style="text-align:left"><code>${e.tx}</code></td><td>${f2(e.sd)}</td></tr>`).join('')}</table>`,
-   tb:()=>`<table><tr><th>IG</th><th>DBP</th><th>CC</th><th>CA</th><th>CF</th></tr>${Array.from({length:27},(_,i)=>14+i).map(w=>`<tr><td>${w}s</td>${['dbp','cc','ca','cf'].map(k=>`<td>${f0(HAD[k].mean(w)*10)}</td>`).join('')}</tr>`).join('')}</table><div class="note">Valores médios (p50) de Hadlock em mm.</div>`},
-  {id:'cereb', lab:'Cereb', title:'Diâmetro transverso do cerebelo (INTERGROWTH-21st)',
-   html:`<div class="row">${EXAM('o-tcd-dt')}${FIELD_NUM('o-tcd','Diâmetro transverso do cerebelo','mm')}</div>`,
-   calc(){ const d=dayOf('o-tcd-dt'), mm=num('o-tcd'); if(d===null||mm===null||mm<=0) return null;
-     const wk=tcdGA(mm), g=Math.round(wk*7); const w=[]; if(wk<14||wk>40) w.push('Fora da faixa de 14–40 semanas do padrão.');
-     const pi=wk<24?9:wk<31?12:13;
-     return {multi:[{g,lab:'Cerebelo (INTERGROWTH-21st)',start:d-g,pm:`± ${pi} dias (IP 95%)`}], exam:d, meas:`DTC ${f1(mm)} mm`, warn:w}; },
-   fx:`<b>INTERGROWTH-21st (Rodriguez-Sibaja 2021):</b> IG (semanas) = 3,957113 + 8,154074 × (DTC/10) − 0,076187 × (DTC/10)³, com DTC em mm. Intervalo de predição 95% ≈ ± 9 dias com 20 semanas, ± 12 com 28 e ± 13 com 34 semanas (Self 2022). Útil quando há alteração do polo cefálico ou de ossos longos (pouco afetado pela RCF).`,
-   tb:()=>`<table><tr><th>DTC (mm)</th><th>IG</th></tr>${[14,16,18,20,22,24,26,28,30,32,34,36,38,40,42,44,46,48,50,52].map(m=>`<tr><td>${m}</td><td>${ga(Math.round(tcdGA(m)*7)).short}</td></tr>`).join('')}</table>`},
-  {id:'pe', lab:'Pé', title:'Comprimento do pé fetal',
-   html:`<div class="row">${EXAM('o-pe-dt')}${FIELD_NUM('o-pe','Comprimento do pé','mm')}</div>`,
-   calc(){ const d=dayOf('o-pe-dt'), mm=num('o-pe'); if(d===null||mm===null||mm<=0) return null;
-     const g=footGA(mm); if(g===null) return {err:`Comprimento do pé fora da tabela (${FOOT_P50[15]}–${FOOT_P50[40]} mm, 15–40 semanas).`};
-     return {multi:[{g,lab:'Pé (Chatterjee)',start:d-g,pm:'± 2 semanas (p5–p95)'}], exam:d, meas:`pé ${f1(mm)} mm`, warn:['Método auxiliar — útil em displasias esqueléticas, hidrocefalia ou anencefalia, quando DBP/CC/CF não são confiáveis.']}; },
-   fx:`IG obtida por interpolação linear do p50 da tabela de comprimento do pé (Chatterjee 2002, 15–40 semanas). Aproximação: IG (sem) ≈ 15 + (pé − 20) ÷ 2,52. Mercer 1987 validou o pé como preditor da IG (R² 0,98).`,
-   tb:()=>`<table><tr><th>IG</th><th>p5</th><th>p50</th><th>p95</th></tr>${Object.keys(FOOT_P50).map(w=>`<tr><td>${w}s</td><td>${FOOT_P5[w]}</td><td>${FOOT_P50[w]}</td><td>${FOOT_P95[w]}</td></tr>`).join('')}</table><div class="note">Comprimento do pé em mm (Chatterjee 2002).</div>`}
+       meas:key.split('+').map(n=>`${n} ${f1(m[n.toLowerCase()]*10)}`).join(', ')+' mm',
+       used:`<div class="bf-used">Medidas usadas: <b>${key.split('+').join(', ')}</b> · Fórmula: Hadlock 1984 (${key}) — IG (sem) = ${eq.tx} <span class="note">(medidas em cm)</span></div>`, warn:w}; },
+   fx:`<b>Hadlock 1984</b> — IG em semanas; medidas em <b>cm</b>. Só estão disponíveis as combinações com equação conferida em fonte. O app usa a de maior número de medidas preenchidas (empate: menor DP).<br><table style="margin-top:6px"><tr><th style="text-align:left">Combinação</th><th style="text-align:left">IG (semanas)</th><th>DP (sem)</th></tr>${Object.entries(HAD_GA).map(([k,e])=>`<tr><td style="text-align:left">${k}</td><td style="text-align:left"><code>${e.tx}</code></td><td>${f2(e.sd)}</td></tr>`).join('')}</table>`,
+   tb:()=>`<table><tr><th>IG</th><th>DBP</th><th>CC</th><th>CA</th><th>CF</th></tr>${Array.from({length:27},(_,i)=>14+i).map(w=>`<tr><td>${w}s</td>${['dbp','cc','ca','cf'].map(k=>`<td>${f0(HAD[k].mean(w)*10)}</td>`).join('')}</tr>`).join('')}</table><div class="note">Valores médios (p50) de Hadlock em mm.</div>`}
 ];
 const OIG_STATE={tab:'dum', fivDay:5};
 function oigTab(id){
