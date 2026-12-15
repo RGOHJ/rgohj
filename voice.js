@@ -1,4 +1,4 @@
-/* App RGO HJ — entrada por voz (v1.2)
+/* App RGO HJ — entrada por voz (v1.3)
    Reconhecimento: Web Speech API do navegador (pt-BR). Nada é gravado pelo app.
    Interpretação: regras locais (palavras-chave + números + datas), sem envio de dados. */
 "use strict";
@@ -226,41 +226,18 @@ const VOZ = {
     }
   },
   imc:{
-    hint:'Ex.: “peso pré-gestacional 70, altura 1,65, peso atual 78”.',
+    hint:'Ex.: “peso pré-gestacional 70, altura 1,65, 28 semanas, peso atual 78”.',
     apply(s){
       const seg=segments(s,[['pa',/\b(peso atual|peso de hoje|peso hoje|atual)\b/],
         ['p',/\b(peso pre gestacional|peso pre-gestacional|peso antes da gestacao|peso antes|peso inicial|peso pre|peso)\b/],
-        ['h',/\b(altura|estatura)\b/]]);
+        ['h',/\b(altura|estatura)\b/],['ig',/\b(idade gestacional|ig)\b/]]);
       const got=[], warn=[];
       if(seg.p!=null){ const n=firstNum(seg.p); if(n){ setv('imc-p',String(n)); got.push(`peso pré ${f1(n)} kg`); } }
       if(seg.h!=null){ let n=firstNum(seg.h); if(n){ if(n<3) n=n*100; setv('imc-h',String(Math.round(n*10)/10)); got.push(`altura ${f0(n)} cm`); } }
-      if(seg.pa!=null){ const n=firstNum(seg.pa); if(n){ setv('imc-pa',String(n)); got.push(`peso atual ${f1(n)} kg`); } }
+      if(seg.pa!=null){ const n=firstNum(seg.pa.replace(/\b\d{1,2}\s*semanas?.*$/,'')); if(n){ setv('gw-p',String(n)); got.push(`peso atual ${f1(n)} kg`); } }
+      const g=findGA(s); if(g!==null){ setGA('gw-s','gw-d',g); got.push(`IG ${ga(g).short}`); }
       if(!got.length) warn.push('Não entendi peso e altura.');
       return {got,warn,focus:'imc-res'};
-    }
-  },
-  bishop:{
-    hint:'Ex.: “dilatação 3, apagamento 60%, plano menos 1, colo amolecido, anterior”.',
-    apply(s){
-      const seg=segments(s,[['dil',/\b(dilatacao|dilatado|dilatada|dilata)\b/],['apa',/\b(apagamento|apagado|apagada)\b/],
-        ['alt',/\b(altura da apresentacao|altura|plano de lee|plano|de ?lee|apresentacao)\b/],['con',/\b(consistencia)\b/],['pos',/\b(posicao)\b/]]);
-      const got=[], warn=[];
-      let d=null;
-      if(/\b(fechado|impervio|colo fechado)\b/.test(s)) d=0;
-      else if(seg.dil!=null){ const n=firstNum(seg.dil); if(n!==null) d=n; }
-      if(d!==null){ setRadio('bs1', d<1?0: d<3?1: d<5?2:3); got.push(d===0?'colo fechado':`dilatação ${f0(d)} cm`); }
-      if(seg.apa!=null){ const n=firstNum(seg.apa); if(n!==null){ setRadio('bs2', n<35?0: n<55?1: n<75?2:3); got.push(`apagamento ${f0(n)}%`); } }
-      let altTxt=seg.alt; if(altTxt==null){ const mm=s.match(/(?:^|\s)([-+]\d)\b/); if(mm) altTxt=mm[1]; }
-      if(altTxt!=null){ let t=altTxt.trim(); let n=null; const m=t.match(/[-+]?\d/); if(m) n=Number(m[0]); else if(/\bzero\b/.test(t)) n=0;
-        if(n!==null){ setRadio('bs3', n<=-3?0: n===-2?1: n<=0?2:3); got.push(`plano ${n>0?'+':''}${n}`); } }
-      let c=null; const ct=(seg.con!=null?seg.con:s);
-      if(/amolecid|mole\b|macio/.test(ct)) c=2; else if(/firme|duro|endurecid/.test(ct)) c=0; else if(seg.con!=null && /medi|intermediari/.test(seg.con)) c=1;
-      if(c!==null){ setRadio('bs4',c); got.push(['consistência firme','consistência média','colo amolecido'][c]); }
-      let p=null; const pt=(seg.pos!=null?seg.pos:s);
-      if(/posterior/.test(pt)) p=0; else if(/anterior|centralizad|central\b/.test(pt)) p=2; else if(seg.pos!=null && /intermediari|medi/.test(seg.pos)) p=1; else if(/\bintermediari[oa]\b/.test(s) && c!==1) p=1;
-      if(p!==null){ setRadio('bs5',p); got.push(['posição posterior','posição intermediária','posição anterior/centralizada'][p]); }
-      if(!got.length) warn.push('Não entendi os itens do Bishop.');
-      return {got,warn,focus:'bishop-res'};
     }
   }
 };

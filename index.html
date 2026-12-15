@@ -159,6 +159,45 @@ footer.disc{font-size:12px;color:var(--muted);margin-top:30px;border-top:1px sol
 .ig-rec.us{background:var(--warnbg);color:#7A4A00}.ig-rec.dum{background:var(--okbg);color:var(--g900)}
 .ig-box{border:1px solid var(--line);border-radius:12px;padding:14px 14px 4px;background:var(--g50)}
 @media (max-width:700px){.ig-grid{grid-template-columns:1fr}}
+/* v1.3 */
+.oig-btn{margin-top:14px;width:100%;justify-content:center}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 14px}
+.tabs button{border:1px solid var(--line);background:#fff;color:var(--muted);padding:6px 11px;border-radius:999px;cursor:pointer;font-size:13.5px;font-weight:600}
+.tabs button.on{background:var(--g800);border-color:var(--g800);color:#fff}
+.tabs button:hover:not(.on){background:var(--g50)}
+.fx{margin-top:10px;border:1px dashed var(--line);border-radius:10px;padding:10px 12px;font-size:13.5px;background:#fff;display:none}
+.fx.show{display:block}
+.fx table{border-collapse:collapse;font-size:13px}
+.fx td,.fx th{border-bottom:1px solid var(--line);padding:3px 10px;text-align:right}
+.fx th{color:var(--muted);font-size:12px}
+.fx code{font-size:12.5px;background:var(--g50);padding:1px 4px;border-radius:4px}
+.bf-used{font-size:14px;margin:6px 0}
+.bibbox{margin-top:18px}
+.bibbox h2{font-size:16px}
+.bibg{margin-top:10px;font-size:13px;color:var(--ink)}
+.bibg>b{color:var(--g900);font-size:13.5px}
+.bibg ol{margin:4px 0 0;padding-left:20px}
+.bibg li{margin-bottom:4px;color:#33423A;overflow-wrap:anywhere}
+table.dop td.refc,table.dop th.refc{color:#8A9A91;background:#F7FAF8;font-size:12.5px;text-align:center}
+table.dop th.refc.first,table.dop td.refc.first{border-left:2px solid var(--line)}
+table.gl{width:100%;border-collapse:collapse;font-size:14.5px;margin-top:6px}
+table.gl th{font-size:12px;text-transform:uppercase;color:var(--muted);text-align:left;padding:5px 6px;border-bottom:1px solid var(--line)}
+table.gl td{padding:6px;border-bottom:1px solid var(--line)}
+table.gl tr.tot td{font-weight:700;border-top:2px solid var(--line)}
+.sm-only{display:none}
+@media (max-width:600px){
+  table.bio .col-e{display:none}
+  table.bio{font-size:14px}
+  table.bio td,table.bio th{padding:6px 3px}
+  table.bio .tag{font-size:11.5px;padding:2px 7px}
+  .lg-only{display:none}.sm-only{display:inline}
+  table.dop td.refc,table.dop th.refc{font-size:11px;padding:4px 2px}
+  table.bio td .unit span{display:none}
+  table.bio td .unit input{padding-right:8px}
+  table.dop{font-size:13px}
+  table.dop th{font-size:10.5px;letter-spacing:0}
+  .tblwrap{overflow-x:auto}
+}
 /* ---------- voz ---------- */
 .vz-fab{position:fixed;right:22px;bottom:calc(22px + env(safe-area-inset-bottom));z-index:60;width:60px;height:60px;border-radius:50%;border:0;background:var(--g800);color:#fff;box-shadow:0 6px 18px rgba(11,68,41,.35);cursor:pointer;display:flex;align-items:center;justify-content:center}
 .vz-fab svg{width:28px;height:28px}
@@ -237,6 +276,7 @@ footer.disc{font-size:12px;color:var(--muted);margin-top:30px;border-top:1px sol
   <a href="#inicio"><span class="ico">🏠</span>Início</a>
   <div class="grp">Obstetrícia</div>
   <a href="#datacao"><span class="ico">📅</span>Idade gestacional</a>
+  <a href="#outros-ig" style="padding-left:44px;font-size:14px">Outros métodos de IG</a>
   <a href="#biometria"><span class="ico">📈</span>Biometria e peso fetal</a>
   <a href="#doppler"><span class="ico">🩺</span>Doppler e RCF</a>
   <a href="#au"><span class="ico">📏</span>Altura uterina</a>
@@ -311,6 +351,27 @@ footer.disc{font-size:12px;color:var(--muted);margin-top:30px;border-top:1px sol
       </div>
       <div class="res" id="ig-res"></div>
       <div class="ref">Critérios de redatação: ACOG Committee Opinion nº 700 (faixa definida pela IG da DUM na data do US). CCN: Robinson & Fleming, recomendado até 84 mm. Gestações por reprodução assistida: datar pela data da transferência embrionária.</div>
+      <a class="btn ghost oig-btn" href="#outros-ig">Outros métodos de estimativa da idade gestacional →</a>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== OUTROS MÉTODOS DE IG ===================== -->
+<section class="page" id="outros-ig">
+  <h1>Outros métodos de estimativa da IG</h1>
+  <p class="lead">Escolha o método. A IG é calculada para a data de referência (hoje, editável). <a href="#datacao">← Voltar à idade gestacional</a></p>
+  <div class="cards">
+    <div class="card wide">
+      <div class="tabs" id="oig-tabs"></div>
+      <div id="oig-body"></div>
+      <div class="row" style="align-items:flex-end;margin-top:14px">
+        <div class="f" style="max-width:230px"><label>Data de referência</label><input type="date" id="oig-ref" class="ref-today"></div>
+        <button class="btn ghost small" id="oig-clear" type="button" style="margin-bottom:4px">Limpar</button>
+      </div>
+      <div class="res" id="oig-res"></div>
+      <div class="row" style="margin-top:12px;gap:8px" id="oig-fxbtns"></div>
+      <div class="fx" id="oig-fx-f"></div>
+      <div class="fx" id="oig-fx-t"></div>
     </div>
   </div>
 </section>
@@ -327,12 +388,12 @@ footer.disc{font-size:12px;color:var(--muted);margin-top:30px;border-top:1px sol
         <div class="f" style="flex:2 1 260px"><label>&nbsp;</label><div class="note" style="margin:0">Use a IG <b>da data do exame</b>, pela datação adotada (DUM confirmada ou 1º USG).</div></div>
       </div>
       <table class="bio">
-        <thead><tr><th style="width:24%">Parâmetro</th><th style="width:22%">Medida</th><th>Esperado (p50)</th><th>Percentil</th><th>Classificação</th></tr></thead>
+        <thead><tr><th style="width:22%">Parâmetro</th><th style="width:26%">Medida</th><th class="col-e">Esperado (p50)</th><th>Percentil</th><th>Classificação</th></tr></thead>
         <tbody>
-          <tr><td><b>DBP</b></td><td><div class="unit"><input type="number" id="bio-dbp" step="0.1" inputmode="decimal"><span>mm</span></div></td><td id="bio-dbp-e">–</td><td id="bio-dbp-p">–</td><td id="bio-dbp-c">–</td></tr>
-          <tr><td><b>CC</b></td><td><div class="unit"><input type="number" id="bio-cc" step="0.1" inputmode="decimal"><span>mm</span></div></td><td id="bio-cc-e">–</td><td id="bio-cc-p">–</td><td id="bio-cc-c">–</td></tr>
-          <tr><td><b>CA</b></td><td><div class="unit"><input type="number" id="bio-ca" step="0.1" inputmode="decimal"><span>mm</span></div></td><td id="bio-ca-e">–</td><td id="bio-ca-p">–</td><td id="bio-ca-c">–</td></tr>
-          <tr><td><b>CF</b> (fêmur)</td><td><div class="unit"><input type="number" id="bio-cf" step="0.1" inputmode="decimal"><span>mm</span></div></td><td id="bio-cf-e">–</td><td id="bio-cf-p">–</td><td id="bio-cf-c">–</td></tr>
+          <tr><td><b>DBP</b></td><td><div class="unit"><input type="number" id="bio-dbp" step="0.1" inputmode="decimal"><span>mm</span></div></td><td id="bio-dbp-e" class="col-e">–</td><td id="bio-dbp-p">–</td><td id="bio-dbp-c">–</td></tr>
+          <tr><td><b>CC</b></td><td><div class="unit"><input type="number" id="bio-cc" step="0.1" inputmode="decimal"><span>mm</span></div></td><td id="bio-cc-e" class="col-e">–</td><td id="bio-cc-p">–</td><td id="bio-cc-c">–</td></tr>
+          <tr><td><b>CA</b></td><td><div class="unit"><input type="number" id="bio-ca" step="0.1" inputmode="decimal"><span>mm</span></div></td><td id="bio-ca-e" class="col-e">–</td><td id="bio-ca-p">–</td><td id="bio-ca-c">–</td></tr>
+          <tr><td><b>CF</b></td><td><div class="unit"><input type="number" id="bio-cf" step="0.1" inputmode="decimal"><span>mm</span></div></td><td id="bio-cf-e" class="col-e">–</td><td id="bio-cf-p">–</td><td id="bio-cf-c">–</td></tr>
         </tbody>
       </table>
       <h2 style="margin-top:18px">Peso fetal estimado (PFE)</h2>
@@ -366,10 +427,10 @@ footer.disc{font-size:12px;color:var(--muted);margin-top:30px;border-top:1px sol
         <div class="f"><label>IP uterina esquerda</label><input type="number" id="dp-ute" step="0.01" inputmode="decimal"></div>
         <div class="f"><label>ou IP médio</label><input type="number" id="dp-utm" step="0.01" inputmode="decimal"></div>
       </div>
-      <table class="bio" id="dp-table" style="margin-top:6px">
-        <thead><tr><th>Parâmetro</th><th>Valor</th><th>p5 · p50 · p95</th><th>Percentil</th><th></th></tr></thead>
-        <tbody id="dp-body"><tr><td colspan="5" class="note">Informe a IG e os índices.</td></tr></tbody>
-      </table>
+      <div class="tblwrap"><table class="bio dop" id="dp-table" style="margin-top:6px">
+        <thead><tr><th>Parâmetro</th><th>IP</th><th><span class="lg-only">Percentil</span><span class="sm-only">Pct</span></th><th><span class="lg-only">Classificação</span><span class="sm-only">Class.</span></th><th class="refc first">p5</th><th class="refc">p50</th><th class="refc">p95</th></tr></thead>
+        <tbody id="dp-body"><tr><td colspan="7" class="note">Informe a IG e os índices.</td></tr></tbody>
+      </table></div>
       <div class="res" id="dp-res"></div>
       <div class="ref">AU, ACM e RCP (= IP ACM ÷ IP AU): Ciobanu A et al., Fetal Medicine Foundation, Ultrasound Obstet Gynecol 2019;53:465-72 (20–41 semanas). IP médio das uterinas: Gómez O et al., Ultrasound Obstet Gynecol 2008;32:128-32 (11–41 semanas; referência do protocolo BCNatal).</div>
     </div>
@@ -423,16 +484,33 @@ footer.disc{font-size:12px;color:var(--muted);margin-top:30px;border-top:1px sol
 <!-- ===================== GLICEMIAS ===================== -->
 <section class="page" id="glicemias">
   <h1>Glicemias na meta</h1>
-  <p class="lead">Informe pelo menos dois dos três valores. O app calcula o restante e o percentual de medidas normais.</p>
+  <p class="lead">Calcule o percentual de medidas na meta a partir da foto da tabela da paciente ou pelas contagens.</p>
   <div class="cards">
+    <div class="card wide">
+      <h2>Pela foto da tabela</h2>
+      <p class="sub">1) Copie o comando e cole no Claude ou no ChatGPT do celular, junto com a foto da tabela. 2) Copie a resposta e cole abaixo.</p>
+      <div class="row" style="gap:8px"><button class="btn" type="button" id="gp-copyprompt">📋 Copiar comando para a IA</button><button class="btn ghost" type="button" id="gp-showprompt">Ver comando</button></div>
+      <pre class="fx" id="gp-prompt" style="white-space:pre-wrap;font-family:inherit"></pre>
+      <div class="f" style="margin-top:6px"><label>Texto padronizado (resposta da IA)</label><textarea id="gp-txt" rows="7" placeholder="PERFIL GLICEMICO&#10;POS-PRANDIAL: 1h&#10;DATA;JEJUM;POS-CAFE;PRE-ALMOCO;POS-ALMOCO;PRE-JANTAR;POS-JANTAR;MADRUGADA&#10;01/12/2026;88;132;;145;;120;"></textarea></div>
+      <div class="row" style="align-items:flex-end;margin-top:8px">
+        <div class="f" style="max-width:220px"><label>Calcular a partir do dia</label><input type="date" id="gp-from"></div>
+        <div class="f" style="flex:0 1 auto"><label>Pós-prandial</label><div class="seg" id="gp-pp"><button data-v="1" class="on">1 h</button><button data-v="2">2 h</button></div></div>
+        <button class="btn" type="button" id="gp-go" style="margin-bottom:1px">Calcular</button>
+        <button class="btn ghost small" type="button" id="gp-clear" style="margin-bottom:4px">Limpar</button>
+      </div>
+      <div class="res" id="gp-res"></div>
+      <div class="ref">Metas (SBD 2026): jejum e pré-prandiais &gt; 65 e &lt; 95 mg/dL · 1 h pós-prandial &lt; 140 mg/dL · 2 h pós-prandial &lt; 120 mg/dL. O tempo pós-prandial (1 h ou 2 h) é lido do cabeçalho da tabela; confira o seletor. Controle adequado: ≥ 70% das medidas na meta (critério institucional). A transcrição feita pela IA deve ser conferida com a foto.</div>
+    </div>
     <div class="card">
+      <h2>Pelas contagens</h2>
+      <p class="sub">Informe pelo menos dois dos três valores.</p>
       <div class="row">
         <div class="f"><label>Normais</label><input type="number" id="gl-n" min="0" inputmode="numeric"></div>
         <div class="f"><label>Alteradas</label><input type="number" id="gl-a" min="0" inputmode="numeric"></div>
         <div class="f"><label>Total</label><input type="number" id="gl-t" min="0" inputmode="numeric"></div>
       </div>
       <div class="res" id="gl-res"></div>
-      <div class="ref">Metas: jejum &lt; 95 mg/dL · 1 h pós-prandial &lt; 140 mg/dL · 2 h pós-prandial &lt; 120 mg/dL. Controle adequado: ≥ 70% das medidas dentro da meta (critério institucional).</div>
+      <div class="ref">Controle adequado: ≥ 70% das medidas dentro da meta (critério institucional).</div>
     </div>
   </div>
 </section>
@@ -440,18 +518,27 @@ footer.disc{font-size:12px;color:var(--muted);margin-top:30px;border-top:1px sol
 <!-- ===================== IMC ===================== -->
 <section class="page" id="imc">
   <h1>IMC e ganho de peso gestacional</h1>
-  <p class="lead">Classificação pelo IMC pré-gestacional e ganho recomendado até 40 semanas.</p>
+  <p class="lead">Classificação pelo IMC pré-gestacional e acompanhamento do ganho de peso pela curva da Caderneta da Gestante.</p>
   <div class="cards">
     <div class="card">
       <div class="row">
         <div class="f"><label>Peso pré-gestacional</label><div class="unit"><input type="number" id="imc-p" step="0.1" inputmode="decimal"><span>kg</span></div></div>
         <div class="f"><label>Altura</label><div class="unit"><input type="number" id="imc-h" step="0.5" inputmode="decimal"><span>cm</span></div></div>
       </div>
-      <div class="row">
-        <div class="f"><label>Peso atual (opcional)</label><div class="unit"><input type="number" id="imc-pa" step="0.1" inputmode="decimal"><span>kg</span></div></div>
-      </div>
       <div class="res" id="imc-res"></div>
-      <div class="ref">Kac G, Carrilho TRB et al. Gestational weight gain charts: results from the Brazilian Maternal and Child Nutrition Consortium. Am J Clin Nutr 2021;113:1351-60 (adotado na Caderneta da Gestante/MS). Válido para gestantes adultas com gestação única.</div>
+      <div class="ref">Curvas de Kac et al. 2021, adotadas na Caderneta da Gestante (MS). Válido para gestantes adultas com gestação única.</div>
+    </div>
+    <div class="card">
+      <h2>Ganho de peso gestacional</h2>
+      <p class="sub">Usa o peso pré-gestacional e a altura do cartão ao lado. Um peso por vez.</p>
+      <div class="row">
+        <div class="f sm"><label>IG (semanas)</label><input type="number" id="gw-s" min="10" max="42" inputmode="numeric"></div>
+        <div class="f sm"><label>dias</label><input type="number" id="gw-d" min="0" max="6" inputmode="numeric"></div>
+        <div class="f"><label>Peso atual</label><div class="unit"><input type="number" id="gw-p" step="0.1" inputmode="decimal"><span>kg</span></div></div>
+      </div>
+      <div class="res" id="gw-res"></div>
+      <div id="gw-chart" style="margin-top:10px"></div>
+      <div class="note">Faixa colorida: ganho recomendado para a categoria de IMC (pontos de referência do MS em 13, 27 e 40 semanas, unidos por linha reta; a curva impressa na Caderneta é suavizada). Ponto: ganho atual.</div>
     </div>
   </div>
 </section>
@@ -568,32 +655,16 @@ footer.disc{font-size:12px;color:var(--muted);margin-top:30px;border-top:1px sol
 <!-- ===================== SOBRE ===================== -->
 <section class="page" id="sobre">
   <h1>Sobre e referências</h1>
-  <p class="lead">App RGO HJ · versão 1.2 · dezembro de 2026.</p>
+  <p class="lead">App RGO HJ · versão 1.3 · dezembro de 2026.</p>
   <div class="cards">
     <div class="card wide">
       <h2>Aviso</h2>
       <p>Ferramenta de apoio à decisão clínica destinada a médicos e residentes de Ginecologia e Obstetrícia do Hospital Jaraguá. Os resultados devem ser interpretados no contexto clínico e não substituem o julgamento médico. Nenhum dado de paciente é armazenado ou transmitido: todos os cálculos acontecem no próprio aparelho.</p>
       <h2 style="margin-top:16px">Referências</h2>
-      <ul style="font-size:14px;padding-left:18px">
-        <li>ACOG Committee Opinion nº 700. Methods for Estimating the Due Date. Obstet Gynecol 2017;129:e150-4.</li>
-        <li>Robinson HP, Fleming JE. A critical evaluation of sonar crown-rump length measurements. Br J Obstet Gynaecol 1975;82:702-10.</li>
-        <li>Hadlock FP, Deter RL, Harrist RB, Park SK. Estimating fetal age: computer-assisted analysis of multiple fetal growth parameters. Radiology 1984;152:497-501.</li>
-        <li>Hadlock FP, Harrist RB, Sharman RS, Deter RL, Park SK. Estimation of fetal weight with the use of head, body, and femur measurements. Am J Obstet Gynecol 1985;151:333-7.</li>
-        <li>Hadlock FP, Harrist RB, Martinez-Poyer J. In utero analysis of fetal growth: a sonographic weight standard. Radiology 1991;181:129-33.</li>
-        <li>Fescina RH et al. Altura uterina como método para predecir el crecimiento fetal. Bol Of Sanit Panam 1984;96:377-86; CLAP/SMR 2011.</li>
-        <li>Papageorghiou AT et al. International standards for symphysis-fundal height (INTERGROWTH-21st). BMJ 2016;355:i5662.</li>
-        <li>Kac G, Carrilho TRB et al. Gestational weight gain charts (Brazilian Maternal and Child Nutrition Consortium). Am J Clin Nutr 2021;113:1351-60.</li>
-        <li>Bishop EH. Pelvic scoring for elective induction. Obstet Gynecol 1964;24:266-8.</li>
-        <li>Koren G et al. Motherisk-PUQE (Pregnancy-Unique Quantification of Emesis and nausea) scoring system. Am J Obstet Gynecol 2002;186:S228-31; Ebrahimi N et al., 2009 (PUQE-24).</li>
-        <li>Cox JL, Holden JM, Sagovsky R. Detection of postnatal depression: development of the 10-item Edinburgh Postnatal Depression Scale. Br J Psychiatry 1987;150:782-6. Versão brasileira: Santos IS et al. Cad Saúde Pública 2007;23:2577-88.</li>
-        <li>Ciobanu A, Wright A, Syngelaki A, Wright D, Akolekar R, Nicolaides KH. Fetal Medicine Foundation reference ranges for umbilical artery and middle cerebral artery pulsatility index and cerebroplacental ratio. Ultrasound Obstet Gynecol 2019;53:465-72.</li>
-        <li>Gómez O et al. Reference ranges for uterine artery mean pulsatility index at 11–41 weeks of gestation. Ultrasound Obstet Gynecol 2008;32:128-32.</li>
-        <li>BCNatal – Fetal Medicine Barcelona. Protocolo: Defectos del crecimiento fetal (atualização 22/04/2026). Figueras F, Gratacós E. Fetal Diagn Ther 2014;36:86-98.</li>
-        <li>Brasil. Ministério da Saúde. Manual de Gestação de Alto Risco. Brasília, 2022.</li>
-      </ul>
+      <div id="sobre-bib"></div>
       <h2 style="margin-top:16px">Entrada por voz 🎤</h2>
       <p style="font-size:14px"><b>No iPhone/iPad:</b> ao abrir o painel de voz, o teclado aparece — toque no 🎤 do próprio teclado (ditado do iPhone), fale e toque em Aplicar. Não há pedido de permissão. Se o 🎤 não aparecer no teclado, ative o ditado em Ajustes → Geral → Teclado → Ditado. <b>No computador e no Android (Chrome/Edge):</b> na primeira vez, escolha “Permitir” (e não “Somente desta vez”) — a permissão fica salva para o site.</p>
-      <p style="font-size:14px">Nas telas de Idade gestacional, Biometria, Doppler e RCF, Altura uterina, Glicemias, IMC e Bishop, toque no microfone verde no canto da tela e fale os dados (ex.: “DUM 10 de maio, ultrassom de 3 de julho com 8 semanas e 2 dias”). O app mostra o que entendeu, preenche os campos e calcula. Funciona no Chrome, Edge e Safari; o reconhecimento é feito pelo navegador (Google/Apple) e o app não grava o áudio. Não diga o nome da paciente. Sem microfone no computador, digite ou cole a frase no mesmo painel.</p>
+      <p style="font-size:14px">Nas telas de Idade gestacional, Biometria, Doppler e RCF, Altura uterina, Glicemias e IMC, toque no microfone verde no canto da tela e fale os dados (ex.: “DUM 10 de maio, ultrassom de 3 de julho com 8 semanas e 2 dias”). O app mostra o que entendeu, preenche os campos e calcula. Funciona no Chrome, Edge e Safari; o reconhecimento é feito pelo navegador (Google/Apple) e o app não grava o áudio. Não diga o nome da paciente. Sem microfone no computador, digite ou cole a frase no mesmo painel.</p>
       <h2 style="margin-top:16px">Instalar no aparelho</h2>
       <p style="font-size:14px"><b>Computador (Chrome ou Edge):</b> clique no ícone de instalar na barra de endereço (ou menu ⋮ → “Instalar App RGO HJ”). <b>iPhone:</b> Safari → Compartilhar → “Adicionar à Tela de Início”. <b>Android:</b> Chrome → menu ⋮ → “Instalar app”. Depois de aberto uma vez, funciona sem internet.</p>
     </div>
@@ -620,6 +691,7 @@ footer.disc{font-size:12px;color:var(--muted);margin-top:30px;border-top:1px sol
 
 <script src="data.js"></script>
 <script src="app.js"></script>
+<script src="v13.js"></script>
 <script src="voice.js"></script>
 </body>
 </html>

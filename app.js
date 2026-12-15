@@ -25,7 +25,10 @@ async function copyText(txt){
 }
 function showRes(id, html, copy){
   const el=$(id);
-  if(!html){ el.classList.remove('show'); el.innerHTML=''; return; }
+  if(!html){ el.classList.remove('show'); el.innerHTML=''; el._sig=null; return; }
+  const sig=html+'\u0000'+(copy||'');
+  if(el._sig===sig && el.classList.contains('show')) return;   // evita redesenhar (o 1º toque em "Copiar" se perdia)
+  el._sig=sig;
   el.innerHTML = html + (copy? `<div class="actions"><button class="btn ghost small" type="button">📋 Copiar resultado</button></div>`:'');
   el.classList.add('show');
   if(copy){ el.querySelector('.actions button').onclick=()=>copyText(copy); }
@@ -149,7 +152,8 @@ function calcBio(){
     E.textContent=f1(m)+' mm';
     if(v===null){ P.textContent='–'; C.innerHTML='–'; return; }
     const z=(v-m)/sd, p=normCdf(z)*100, [lab,cls]=classify(p);
-    P.textContent=pctLabel(p); C.innerHTML=`<span class="tag ${cls}">${lab}</span>`;
+    const sh=p<3?'< p3':p<10?'< p10':p>97?'> p97':p>90?'> p90':'Adequado';
+    P.textContent=pctLabel(p); C.innerHTML=`<span class="tag ${cls}"><span class="lg-only">${lab}</span><span class="sm-only">${sh}</span></span>`;
     lines.push(`${HAD[k].nome} ${f1(v)} mm (${pctLabel(p)})`);
   });
   if(gd===null) return showRes('bio-res', `<div class="note" style="margin:0">Informe a IG para calcular os percentis.</div>`);
@@ -196,8 +200,10 @@ function calcAU(){
   html+=`<h2 style="font-size:15px;margin:0 0 6px">CLAP / Ministério da Saúde</h2>`;
   if(c){
     let tg; if(au<c[0]) tg=['Abaixo do p10','warn']; else if(au>c[1]) tg=['Acima do p90','warn']; else tg=['Adequada (p10–p90)','ok'];
-    html+=`<div><span class="tag ${tg[1]}">${tg[0]}</span> &nbsp;p10 ${c[0]} cm · p90 ${c[1]} cm (${w} semanas)</div>`;
-    copy+=`CLAP ${tg[0].toLowerCase()} (p10 ${c[0]}–p90 ${c[1]} cm); `;
+    const cm=(c[0]+c[1])/2, csd=(c[1]-c[0])/(2*1.2816), cz=(au-cm)/csd, cp=normCdf(cz)*100;
+    html+=`<div><b>${pctLabel(cp)}</b> <span class="note">(percentil estimado)</span> &nbsp;<span class="tag ${tg[1]}">${tg[0]}</span></div>${gauge(cz)}
+      <div class="note" style="margin-top:0">p10 ${c[0]} cm · p90 ${c[1]} cm (${w} semanas). Percentil estimado supondo distribuição normal entre p10 e p90 da curva.</div>`;
+    copy+=`CLAP ${tg[0].toLowerCase()} (p10 ${c[0]}–p90 ${c[1]} cm; ${pctLabel(cp)} estimado); `;
   } else { html+=`<div class="note">Curva do CLAP disponível de 13 a 40 semanas.</div>`; }
   // INTERGROWTH
   html+=`<h2 style="font-size:15px;margin:14px 0 6px">INTERGROWTH-21st</h2>`;
@@ -247,7 +253,7 @@ function calcGL(){
 
 /* ---------- IMC ---------- */
 function calcIMC(){
-  const p=num('imc-p'), h=num('imc-h'), pa=num('imc-pa');
+  const p=num('imc-p'), h=num('imc-h');
   if(p===null||h===null) return showRes('imc-res');
   if(p<=0||h<100||h>230) return errRes('imc-res','Confira peso e altura (altura em centímetros).');
   const imc=p/((h/100)**2);
@@ -259,11 +265,9 @@ function calcIMC(){
   let html=`<div class="big">IMC ${f1(imc)} kg/m²</div><div style="margin:6px 0"><span class="tag ${cls}">${cl}</span></div>
     <dl class="kv"><dt>Ganho recomendado até 40 sem</dt><dd>${f1(faixa[0])} a ${f1(faixa[1])} kg</dd>`;
   let copy=`IMC pré-gestacional ${f1(imc)} kg/m² (${cl}); ganho recomendado até 40 semanas: ${f1(faixa[0])}–${f1(faixa[1])} kg (Kac 2021).`;
-  if(pa!==null){ const gn=pa-p; html+=`<dt>Ganho até agora</dt><dd>${gn>=0?'+':''}${f1(gn)} kg</dd>`; copy+=` Ganho atual: ${f1(gn)} kg.`;
-    if(gn>faixa[1]) html+=`</dl><div class="alert warn">O ganho atual já ultrapassa o total recomendado para a gestação.</div>`; else html+='</dl>';
-  } else html+='</dl>';
-  html+=`<div class="note">Para avaliar o ganho semana a semana, use as curvas da Caderneta da Gestante (Kac 2021).</div>`;
+  html+='</dl>';
   showRes('imc-res',html,copy);
+  if(typeof calcGW==='function') calcGW();
 }
 
 /* ---------- formulários de escores (radio) ---------- */
@@ -420,7 +424,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   on(['bio-s','bio-d','bio-dbp','bio-cc','bio-ca','bio-cf','bio-pfe'],calcBio);
   on(['au-s','au-d','au-cm'],calcAU); drawAU(null,null);
   on(['gl-n','gl-a','gl-t'],calcGL);
-  on(['imc-p','imc-h','imc-pa'],calcIMC);
+  on(['imc-p','imc-h'],calcIMC);
   buildBishop(); buildPUQE(); buildEPDS();
   document.addEventListener('click',e=>{
     const r=e.target.closest('[data-reset]'); if(r){ const c=r.closest('.card'); c.querySelectorAll('input[type=radio]').forEach(i=>i.checked=false); markSel(c); ({bishop:calcBishop,puqe:calcPUQE,epds:calcEPDS})[r.dataset.reset](); }
@@ -463,7 +467,7 @@ function calcDoppler(){
   if(utd!==null&&ute!==null){ utm=(utd+ute)/2; utOrig=`média de ${f2(utd)} e ${f2(ute)}`; }
   DOP={gd, ua:null, mca:null, cpr:null, uta:null};
   const body=$('dp-body');
-  if(gd===null||isNaN(gd)){ body.innerHTML=`<tr><td colspan="5" class="note">${gd===null?'Informe a IG e os índices.':'Dias devem estar entre 0 e 6.'}</td></tr>`; showRes('dp-res'); calcRCF(); return; }
+  if(gd===null||isNaN(gd)){ body.innerHTML=`<tr><td colspan="7" class="note">${gd===null?'Informe a IG e os índices.':'Dias devem estar entre 0 e 6.'}</td></tr>`; showRes('dp-res'); calcRCF(); return; }
   const rows=[], copy=[], alerts=[];
   function row(nome,val,ref,dir,key,extra=''){
     if(val===null||val<=0) return;
@@ -473,7 +477,7 @@ function calcDoppler(){
     if(dir==='hi' && val>ref.p95){ tag='<span class="tag bad">&gt; p95</span>'; abn=true; }
     if(dir==='lo' && val<ref.p5){ tag='<span class="tag bad">&lt; p5</span>'; abn=true; }
     DOP[key]={val,p,abn};
-    rows.push(`<tr><td><b>${nome}</b>${extra?`<div class="note" style="margin:0">${extra}</div>`:''}</td><td>${f2(val)}</td><td style="font-size:13px">${f2(ref.p5)} · ${f2(ref.p50)} · ${f2(ref.p95)}</td><td>${pctLabel(p)}</td><td>${tag}</td></tr>`);
+    rows.push(`<tr><td><b>${nome==='IP médio uterinas'?'<span class="lg-only">IP médio uterinas</span><span class="sm-only">Uterinas</span>':nome}</b>${extra?`<div class="note lg-only" style="margin:0">${extra}</div>`:''}</td><td>${f2(val)}</td><td>${pctLabel(p)}</td><td>${tag}</td><td class="refc first">${f2(ref.p5)}</td><td class="refc">${f2(ref.p50)}</td><td class="refc">${f2(ref.p95)}</td></tr>`);
     copy.push(`${nome} ${f2(val)} (${pctLabel(p)}${abn?(dir==='hi'?', > p95':', < p5'):''})`);
     if(ref.out) alerts.push(`${nome}: IG fora da faixa da referência — valores extrapolados.`);
   }
@@ -481,7 +485,7 @@ function calcDoppler(){
   if(mca!==null) row('IP ACM',mca,dopRef(gd,1),'lo','mca');
   if(ua!==null&&mca!==null&&ua>0) row('RCP',mca/ua,dopRef(gd,2),'lo','cpr','IP ACM ÷ IP AU');
   if(utm!==null) row('IP médio uterinas',utm,utaRef(gd),'hi','uta',utOrig);
-  body.innerHTML = rows.length? rows.join('') : `<tr><td colspan="5" class="note">Informe os índices de pulsatilidade.</td></tr>`;
+  body.innerHTML = rows.length? rows.join('') : `<tr><td colspan="7" class="note">Informe os índices de pulsatilidade.</td></tr>`;
   if(rows.length){
     let html='';
     if(gd<140 && (ua!==null||mca!==null)) html+=`<div class="alert warn" style="margin-top:0">A referência da FMF para AU, ACM e RCP começa em 20 semanas.</div>`;
@@ -508,9 +512,9 @@ function calcRCF(){
   let est=null, crit=[], seg='', parto='', via='', cls='warn';
   if(!lt10){
     const any=cpr||mca||ua||uta||aedv||redv||dvpi||dva;
-    let html=`<div class="big">PFE ${pctLabel(p)}</div><div style="margin-top:6px"><span class="tag ok">Não é PEG nem RCF (PFE ≥ p10)</span></div>`;
+    let html=`<div class="big">PFE ${pctLabel(p)}</div><div style="margin-top:6px"><span class="tag ok">Não é PIG nem RCF (PFE ≥ p10)</span></div>`;
     if(any) html+=`<div class="alert warn">Doppler alterado em feto com PFE ≥ p10: não se aplica o estadiamento de Barcelona. Avaliar individualmente (ex.: RCP &lt; p5 no termo associa-se a pior desfecho perinatal; considerar velocidade de crescimento).</div>`;
-    return showRes('rc-res',html,`PFE ${f0(pfe)} g (${pctLabel(p)} Hadlock) com ${ga(gd).short}: não preenche critério de PEG/RCF.`);
+    return showRes('rc-res',html,`PFE ${f0(pfe)} g (${pctLabel(p)} Hadlock) com ${ga(gd).short}: não preenche critério de PIG/RCF.`);
   }
   if(dva||ctg){ est='IV'; if(dva) crit.push('DV com onda a ausente/reversa ou pulsação venosa umbilical'); if(ctg) crit.push('CTG alterada'); }
   else if(redv||dvpi){ est='III'; if(redv) crit.push('diástole reversa na AU'); if(dvpi) crit.push('IP do DV > p95'); }
@@ -518,7 +522,7 @@ function calcRCF(){
   else if(lt3||cpr||mca||ua||uta){ est='I'; if(lt3) crit.push('PFE < p3'); if(cpr) crit.push('RCP < p5'); if(mca) crit.push('IP ACM < p5'); if(ua) crit.push('IP AU > p95'); if(uta) crit.push('IP médio uterinas > p95'); }
   let titulo, html='';
   if(!est){
-    titulo='PEG (pequeno para a idade gestacional)'; cls='warn';
+    titulo='PIG (pequeno para a idade gestacional)'; cls='warn';
     seg='a cada 2–3 semanas'; parto='a partir de 40 semanas'; via='parto vaginal não contraindicado';
     crit.push('PFE entre p3 e p10 com Doppler normal');
   } else {
