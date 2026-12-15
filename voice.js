@@ -127,17 +127,16 @@ const VOZ = {
       }
       if(seg.ccn!=null){ const n=firstNum(seg.ccn); if(n){ ccn=n<10?n*10:n; } }
       if(gd===null && seg.usg==null){ const g=findGA(s); if(g!==null && seg.dum==null) gd=g; }
-      if(dum!==null){ setv('dum-dum',isoOf(dum)); setv('ac-dum',isoOf(dum)); got.push(`DUM ${fd(dum)}`); focus='dum-res'; }
-      if(usd!==null){ got.push(`USG ${fd(usd)}`);
-        if(gd!==null){ setv('usg-data',isoOf(usd)); setGA('usg-s','usg-d',gd); got.push(`IG no USG ${ga(gd).short}`); }
-        setv('ac-data',isoOf(usd)); setv('ccn-data',isoOf(usd)); focus='usg-res'; }
-      else if(gd!==null && seg.usg!=null) warn.push('Faltou a data do ultrassom.');
-      if(ccn!==null){ setv('ccn-mm',String(ccn)); got.push(`CCN ${f1(ccn)} mm`); focus='ccn-res'; }
-      if(usd!==null && (gd!==null||ccn!==null)){
-        if(gd!==null){ document.querySelector('#ac-mode button[data-v="ig"]').click(); setGA('ac-s','ac-d',gd); }
-        else { document.querySelector('#ac-mode button[data-v="ccn"]').click(); setv('ac-ccn',String(ccn)); }
-        if(dum!==null) focus='ac-res';
-      }
+      if(dum===null && usd===null && gd===null && ccn===null) return {got,warn:warn.length?warn:['Não encontrei DUM nem dados de ultrassom.'],focus:null};
+      // limpa o cartão: só vale o que foi falado agora
+      ['ig-dum','ig-usd','ig-s','ig-d','ig-ccn'].forEach(id=>{ const el=$(id); if(el) el.value=''; });
+      if(dum!==null){ setv('ig-dum',isoOf(dum)); got.push(`DUM ${fd(dum)}`); }
+      if(usd!==null){ setv('ig-usd',isoOf(usd)); got.push(`USG ${fd(usd)}`); }
+      if(gd!==null){ document.querySelector('#ig-mode button[data-v="ig"]').click(); setGA('ig-s','ig-d',gd); got.push(`IG no USG ${ga(gd).short}`); }
+      else if(ccn!==null){ document.querySelector('#ig-mode button[data-v="ccn"]').click(); setv('ig-ccn',ccn); got.push(`CCN ${f1(ccn)} mm`); }
+      if(usd===null && (gd!==null||ccn!==null)) warn.push('Faltou a data do ultrassom.');
+      if(usd!==null && gd===null && ccn===null) warn.push('Faltou a IG (ou o CCN) do ultrassom.');
+      focus='ig-res';
       return {got,warn,focus};
     }
   },

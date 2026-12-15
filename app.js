@@ -73,36 +73,10 @@ function datingBlock(start, ref, origem){
   return {html,copy};
 }
 
-/* ---------- IG pela DUM ---------- */
-function calcDUM(){
-  const dum=dayOf('dum-dum'), ref=dayOf('dum-ref');
-  if(dum===null||ref===null) return showRes('dum-res');
-  const b=datingBlock(dum,ref,'DUM'); showRes('dum-res',b.html,b.copy);
-}
-/* ---------- IG pelo USG ---------- */
-function calcUSG(){
-  const d=dayOf('usg-data'), ref=dayOf('usg-ref'), g=gaDaysFrom('usg-s','usg-d');
-  if(d===null||ref===null||g===null) return showRes('usg-res');
-  if(isNaN(g)) return errRes('usg-res','Dias devem estar entre 0 e 6.');
-  const b=datingBlock(d-g,ref,`USG de ${fmtDate(d,false)} (${ga(g).short})`); showRes('usg-res',b.html,b.copy);
-}
 /* ---------- IG pelo CCN (Robinson & Fleming 1975) ---------- */
 function ccnDays(mm){ return 8.052*Math.sqrt(mm)+23.73; }
-function calcCCN(){
-  const mm=num('ccn-mm'); if(mm===null) return showRes('ccn-res');
-  if(mm<=0) return errRes('ccn-res','Informe um CCN válido.');
-  const g=Math.round(ccnDays(mm)); let warn='';
-  if(mm<7) warn=`<div class="alert warn">CCN &lt; 7 mm: menor precisão da fórmula.</div>`;
-  if(mm>84) warn=`<div class="alert warn">CCN &gt; 84 mm: fora da faixa recomendada para datação. Prefira a circunferência cefálica (CC).</div>`;
-  const d=dayOf('ccn-data'), ref=dayOf('ccn-ref');
-  let html=`<div class="big">${ga(g).short}</div><div>IG na data do exame para CCN de ${f1(mm)} mm</div>${warn}`;
-  let copy=`CCN ${f1(mm)} mm = ${ga(g).short} (Robinson).`;
-  if(d!==null && ref!==null){ const b=datingBlock(d-g,ref,`CCN de ${fmtDate(d,false)}`); html+=`<hr style="border:0;border-top:1px solid var(--line);margin:12px 0">`+b.html; copy+=' '+(b.copy||''); }
-  else html+=`<div class="note">Informe a data do exame para calcular a IG atual e a DPP.</div>`;
-  showRes('ccn-res',html,copy);
-}
 /* ---------- ACOG ---------- */
-let acMode='ig';
+let igMode='ig';
 function acogThreshold(gaDumDays){
   if(gaDumDays<=62)  return [5,'até 8s6d','CCN'];
   if(gaDumDays<=97)  return [7,'9s0d a 13s6d','CCN'];
@@ -111,31 +85,42 @@ function acogThreshold(gaDumDays){
   if(gaDumDays<=195) return [14,'22s0d a 27s6d','DBP, CC, CA, CF'];
   return [21,'28s0d ou mais','DBP, CC, CA, CF'];
 }
-function calcACOG(){
-  const dum=dayOf('ac-dum'), d=dayOf('ac-data'), ref=dayOf('ac-ref');
-  let gUS=null, origemUS='';
-  if(acMode==='ig'){ gUS=gaDaysFrom('ac-s','ac-d'); if(gUS!==null&&isNaN(gUS)) return errRes('ac-res','Dias devem estar entre 0 e 6.'); origemUS=gUS!==null?ga(gUS).short:''; }
-  else { const mm=num('ac-ccn'); if(mm!==null&&mm>0){ gUS=Math.round(ccnDays(mm)); origemUS=`CCN ${f1(mm)} mm = ${ga(gUS).short}`; } }
-  if(dum===null||d===null||gUS===null||ref===null) return showRes('ac-res');
-  const gDUM=d-dum;
-  if(gDUM<0) return errRes('ac-res','A data do USG é anterior à DUM.');
+function calcIG(){
+  const ref=dayOf('ig-ref'), dum=dayOf('ig-dum'), ud=dayOf('ig-usd');
+  let gUS=null, usTxt='', warn='';
+  if(igMode==='ig'){ gUS=gaDaysFrom('ig-s','ig-d'); if(gUS!==null&&isNaN(gUS)) return errRes('ig-res','Dias devem estar entre 0 e 6.'); if(gUS!==null) usTxt=ga(gUS).short; }
+  else { const mm=num('ig-ccn'); if(mm!==null&&mm>0){ gUS=Math.round(ccnDays(mm)); usTxt=`${ga(gUS).short} (CCN ${f1(mm)} mm)`;
+    if(mm<7) warn+=`<div class="alert warn">CCN &lt; 7 mm: menor precisão da fórmula.</div>`;
+    if(mm>84) warn+=`<div class="alert warn">CCN &gt; 84 mm: fora da faixa recomendada para datação — prefira a CC.</div>`; } }
+  const hasDUM=dum!==null, hasUS=ud!==null&&gUS!==null;
+  if(ref===null||(!hasDUM&&!hasUS)){
+    if(ud!==null&&gUS===null) return showRes('ig-res',`<div class="note" style="margin:0">Informe a IG ou o CCN do ultrassom.</div>`);
+    if(ud===null&&gUS!==null) return showRes('ig-res',`<div class="note" style="margin:0">Informe a data do ultrassom.</div>`);
+    return showRes('ig-res');
+  }
+  const dumLine = hasDUM ? `IG DUM: ${ga(ref-dum).short} | DUM: ${fmtDate(dum,false)}` : '';
+  const usLine  = hasUS  ? `IG US: ${ga(ref-(ud-gUS)).short} | US: ${fmtDate(ud,false)} com ${usTxt}` : '';
+  if(hasDUM && !hasUS){ const b=datingBlock(dum,ref,'DUM'); return showRes('ig-res',b.html+warn,`${dumLine}\nDPP: ${fmtDate(dum+280,false)} (DUM)`); }
+  if(hasUS && !hasDUM){ const b=datingBlock(ud-gUS,ref,`USG de ${fmtDate(ud,false)} (${usTxt})`); return showRes('ig-res',b.html+warn,`${usLine}\nDPP: ${fmtDate(ud-gUS+280,false)} (USG)`); }
+  // ambos → ACOG
+  const gDUM=ud-dum;
+  if(gDUM<0) return errRes('ig-res','A data do USG é anterior à DUM — confira as datas.');
   const diff=gUS-gDUM, adiff=Math.abs(diff);
-  const [lim,faixa,met]=acogThreshold(gDUM);
-  const redata = adiff>lim;
-  const start = redata ? d-gUS : dum;
-  const origem = redata ? `USG de ${fmtDate(d,false)}` : 'DUM (confirmada pelo USG)';
+  const [lim,faixa]=acogThreshold(gDUM);
+  const redata=adiff>lim;
+  const start=redata? ud-gUS : dum;
+  const origem=redata? `USG de ${fmtDate(ud,false)}` : 'DUM (confirmada pelo USG)';
   const b=datingBlock(start,ref,origem);
   let extra='';
-  if(gDUM>=154) extra+=`<div class="alert warn">Primeiro USG com 22 semanas ou mais: gestação considerada <b>com datação subótima</b> (ACOG).</div>`;
-  if(acMode==='ccn' && num('ac-ccn')>84) extra+=`<div class="alert warn">CCN &gt; 84 mm: para datação, prefira a CC.</div>`;
-  const html=`<div style="margin-bottom:8px">${redata?'<span class="tag warn">Redatar pelo USG</span>':'<span class="tag ok">Manter a DUM</span>'}</div>
-    <dl class="kv"><dt>IG pela DUM na data do USG</dt><dd>${ga(gDUM).short}</dd>
-    <dt>IG pelo USG</dt><dd>${origemUS}</dd>
-    <dt>Diferença</dt><dd>${adiff} dia${adiff===1?'':'s'} (${diff>0?'USG maior':diff<0?'USG menor':'igual'})</dd>
-    <dt>Critério (${faixa})</dt><dd>redatar se diferença &gt; ${lim} dias · ${met}</dd></dl>${extra}
-    <hr style="border:0;border-top:1px solid var(--line);margin:12px 0">${b.html}`;
-  const copy=`Datação (ACOG): IG pela DUM ${ga(gDUM).short} x USG ${ga(gUS).short} em ${fmtDate(d,false)}; diferença ${adiff} d (limite ${lim} d para ${faixa}) → ${redata?'redatada pelo USG':'mantida a DUM'}. ${b.copy}`;
-  showRes('ac-res',html,copy);
+  if(gDUM>=154) extra+=`<div class="alert warn">Primeiro USG com 22 semanas ou mais: gestação com <b>datação subótima</b> (ACOG).</div>`;
+  const html=`<div style="margin-bottom:10px">${redata?'<span class="tag warn">Recomendação: usar a IG do ULTRASSOM</span>':'<span class="tag ok">Recomendação: usar a IG da DUM</span>'}</div>
+    <dl class="kv"><dt>IG hoje pela DUM</dt><dd>${ga(ref-dum).short} · DPP ${fmtDate(dum+280,false)}</dd>
+    <dt>IG hoje pelo USG</dt><dd>${ga(ref-(ud-gUS)).short} · DPP ${fmtDate(ud-gUS+280,false)}</dd>
+    <dt>Na data do USG</dt><dd>DUM ${ga(gDUM).short} × USG ${usTxt} → diferença de ${adiff} dia${adiff===1?'':'s'}</dd>
+    <dt>Critério ACOG (${faixa})</dt><dd>redatar se diferença &gt; ${lim} dias</dd></dl>${extra}${warn}
+    <hr style="border:0;border-top:1px solid var(--line);margin:12px 0"><div class="note" style="margin:0 0 4px">Datação adotada</div>${b.html}`;
+  const copy=`${dumLine}\n${usLine}\nDatação adotada (ACOG): ${redata?'USG':'DUM'} — IG ${ga(ref-start).short}, DPP ${fmtDate(start+280,false)}`;
+  showRes('ig-res',html,copy);
 }
 
 /* ---------- Biometria — Hadlock 1984 ---------- */
@@ -425,11 +410,9 @@ function segmented(id, cb){
 document.addEventListener('DOMContentLoaded',()=>{
   const t=isoOf(todayDay());
   document.querySelectorAll('.ref-today').forEach(el=>el.value=t);
-  on(['dum-dum','dum-ref'],calcDUM);
-  on(['usg-data','usg-s','usg-d','usg-ref'],calcUSG);
-  on(['ccn-mm','ccn-data','ccn-ref'],calcCCN);
-  on(['ac-dum','ac-data','ac-s','ac-d','ac-ccn','ac-ref'],calcACOG);
-  segmented('ac-mode',v=>{ acMode=v; $('ac-ig').style.display=v==='ig'?'':'none'; $('ac-ccnrow').style.display=v==='ccn'?'':'none'; calcACOG(); });
+  on(['ig-dum','ig-usd','ig-s','ig-d','ig-ccn','ig-ref'],calcIG);
+  segmented('ig-mode',v=>{ igMode=v; $('ig-igrow').style.display=v==='ig'?'':'none'; $('ig-ccnrow').style.display=v==='ccn'?'':'none'; calcIG(); });
+  $('ig-clear').onclick=()=>{ ['ig-dum','ig-usd','ig-s','ig-d','ig-ccn'].forEach(i=>$(i).value=''); calcIG(); };
   on(['bio-s','bio-d','bio-dbp','bio-cc','bio-ca','bio-cf','bio-pfe'],calcBio);
   on(['au-s','au-d','au-cm'],calcAU); drawAU(null,null);
   on(['gl-n','gl-a','gl-t'],calcGL);
@@ -449,21 +432,6 @@ document.addEventListener('DOMContentLoaded',()=>{
 /* =====================================================================
    v1.1 — cópia da IG para o prontuário, Doppler (FMF) e RCF (Barcelona)
    ===================================================================== */
-
-/* ---------- IG DUM + IG US para o prontuário ---------- */
-function prontText(){
-  const lines=[];
-  const dum=dayOf('dum-dum'), refD=dayOf('dum-ref');
-  if(dum!==null&&refD!==null&&refD>=dum) lines.push(`IG DUM: ${ga(refD-dum).short} | DUM: ${fmtDate(dum,false)}`);
-  const ud=dayOf('usg-data'), refU=dayOf('usg-ref'), g=gaDaysFrom('usg-s','usg-d');
-  if(ud!==null&&refU!==null&&g!==null&&!isNaN(g)&&refU>=ud-g) lines.push(`IG US: ${ga(refU-(ud-g)).short} | US: ${fmtDate(ud,false)} com ${ga(g).short}`);
-  return lines.join('\n');
-}
-function updPront(){
-  const t=prontText(), el=$('pront-txt');
-  el.textContent = t || 'Preencha a DUM e/ou o 1º USG.';
-  el.style.color = t ? 'var(--ink)' : 'var(--muted)';
-}
 
 /* ---------- Doppler ---------- */
 const L10=Math.log10;
@@ -586,8 +554,6 @@ function importFromBio(){
 }
 
 document.addEventListener('DOMContentLoaded',()=>{
-  on(['dum-dum','dum-ref','usg-data','usg-s','usg-d','usg-ref'],updPront); updPront();
-  $('pront-btn').onclick=()=>{ const t=prontText(); if(t) copyText(t); else toast('Preencha a DUM e/ou o 1º USG'); };
   on(['dp-s','dp-d','dp-ua','dp-mca','dp-utd','dp-ute','dp-utm'],calcDoppler);
   on(['rc-pfe'],calcRCF);
   ['rc-aedv','rc-redv','rc-dvpi','rc-dva','rc-ctg','rc-pe'].forEach(i=>$(i).addEventListener('change',e=>{ e.target.closest('.opt').classList.toggle('sel',e.target.checked); calcRCF(); }));

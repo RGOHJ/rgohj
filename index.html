@@ -147,6 +147,9 @@ table.bio td input{min-height:38px;padding:7px 9px}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 footer.disc{font-size:12px;color:var(--muted);margin-top:30px;border-top:1px solid var(--line);padding-top:12px}
 
+.ig-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.ig-box{border:1px solid var(--line);border-radius:12px;padding:14px 14px 4px;background:var(--g50)}
+@media (max-width:700px){.ig-grid{grid-template-columns:1fr}}
 /* ---------- voz ---------- */
 .vz-fab{position:fixed;right:22px;bottom:calc(22px + env(safe-area-inset-bottom));z-index:60;width:60px;height:60px;border-radius:50%;border:0;background:var(--g800);color:#fff;box-shadow:0 6px 18px rgba(11,68,41,.35);cursor:pointer;display:flex;align-items:center;justify-content:center}
 .vz-fab svg{width:28px;height:28px}
@@ -272,71 +275,33 @@ footer.disc{font-size:12px;color:var(--muted);margin-top:30px;border-top:1px sol
 <!-- ===================== DATAÇÃO ===================== -->
 <section class="page" id="datacao">
   <h1>Idade gestacional</h1>
-  <p class="lead">Cálculo da IG e da DPP. A data de referência é hoje, mas pode ser alterada.</p>
+  <p class="lead">Informe a DUM, o ultrassom ou os dois. Com os dois, o app compara e indica qual datação adotar (critérios ACOG).</p>
   <div class="cards">
-    <div class="card">
-      <h2>Pela DUM</h2>
-      <div class="row">
-        <div class="f"><label>DUM</label><input type="date" id="dum-dum"></div>
-        <div class="f"><label>Data de referência</label><input type="date" id="dum-ref" class="ref-today"></div>
+    <div class="card wide">
+      <div class="ig-grid">
+        <div class="ig-box">
+          <h2>DUM</h2>
+          <div class="row"><div class="f"><label>Data da última menstruação</label><input type="date" id="ig-dum"></div></div>
+        </div>
+        <div class="ig-box">
+          <h2>Ultrassom <span style="font-weight:400;font-size:14px;color:var(--muted)">(o mais precoce)</span></h2>
+          <div class="row"><div class="f"><label>Data do USG</label><input type="date" id="ig-usd"></div></div>
+          <div class="row"><div class="seg" id="ig-mode"><button data-v="ig" class="on">IG no USG</button><button data-v="ccn">CCN</button></div></div>
+          <div class="row" id="ig-igrow">
+            <div class="f sm"><label>semanas</label><input type="number" id="ig-s" min="4" max="42" inputmode="numeric"></div>
+            <div class="f sm"><label>dias</label><input type="number" id="ig-d" min="0" max="6" inputmode="numeric"></div>
+          </div>
+          <div class="row" id="ig-ccnrow" style="display:none">
+            <div class="f"><label>CCN (Robinson)</label><div class="unit"><input type="number" id="ig-ccn" step="0.1" inputmode="decimal"><span>mm</span></div></div>
+          </div>
+        </div>
       </div>
-      <div class="res" id="dum-res"></div>
-    </div>
-
-    <div class="card">
-      <h2>Pelo 1º ultrassom</h2>
-      <div class="row">
-        <div class="f"><label>Data do USG</label><input type="date" id="usg-data"></div>
-        <div class="f sm"><label>IG no USG (sem)</label><input type="number" id="usg-s" min="4" max="42" inputmode="numeric"></div>
-        <div class="f sm"><label>dias</label><input type="number" id="usg-d" min="0" max="6" inputmode="numeric"></div>
+      <div class="row" style="align-items:flex-end;margin-top:12px">
+        <div class="f" style="max-width:230px"><label>Data de referência</label><input type="date" id="ig-ref" class="ref-today"></div>
+        <button class="btn ghost small" id="ig-clear" type="button" style="margin-bottom:4px">Limpar</button>
       </div>
-      <div class="row">
-        <div class="f"><label>Data de referência</label><input type="date" id="usg-ref" class="ref-today"></div>
-      </div>
-      <div class="res" id="usg-res"></div>
-    </div>
-    <div class="card wide" id="pront-card">
-      <h2>📋 Copiar para o prontuário</h2>
-      <p class="sub">Junta a IG pela DUM e pelo USG dos cartões acima, uma em cada linha.</p>
-      <pre id="pront-txt" style="font-family:inherit;font-size:15.5px;background:var(--g50);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:0 0 10px;white-space:pre-wrap;min-height:46px;color:var(--muted)">Preencha a DUM e/ou o 1º USG.</pre>
-      <button class="btn" type="button" id="pront-btn">📋 Copiar IG DUM e IG US</button>
-    </div>
-
-    <div class="card">
-      <h2>Pelo CCN</h2>
-      <p class="sub">Robinson & Fleming. Recomendado para CCN até 84 mm.</p>
-      <div class="row">
-        <div class="f"><label>CCN</label><div class="unit"><input type="number" id="ccn-mm" step="0.1" inputmode="decimal"><span>mm</span></div></div>
-        <div class="f"><label>Data do exame (opcional)</label><input type="date" id="ccn-data"></div>
-      </div>
-      <div class="row">
-        <div class="f"><label>Data de referência</label><input type="date" id="ccn-ref" class="ref-today"></div>
-      </div>
-      <div class="res" id="ccn-res"></div>
-    </div>
-
-    <div class="card">
-      <h2>DUM ou USG? (critérios ACOG)</h2>
-      <p class="sub">Compara a IG pela DUM com a do ultrassom mais precoce e indica qual datação adotar.</p>
-      <div class="row">
-        <div class="f"><label>DUM</label><input type="date" id="ac-dum"></div>
-        <div class="f"><label>Data do USG</label><input type="date" id="ac-data"></div>
-      </div>
-      <div class="row" style="align-items:flex-end">
-        <div class="seg" id="ac-mode"><button data-v="ig" class="on">IG do USG</button><button data-v="ccn">CCN</button></div>
-      </div>
-      <div class="row" id="ac-ig">
-        <div class="f sm"><label>IG no USG (sem)</label><input type="number" id="ac-s" min="4" max="42" inputmode="numeric"></div>
-        <div class="f sm"><label>dias</label><input type="number" id="ac-d" min="0" max="6" inputmode="numeric"></div>
-      </div>
-      <div class="row" id="ac-ccnrow" style="display:none">
-        <div class="f"><label>CCN</label><div class="unit"><input type="number" id="ac-ccn" step="0.1" inputmode="decimal"><span>mm</span></div></div>
-      </div>
-      <div class="row">
-        <div class="f"><label>Data de referência</label><input type="date" id="ac-ref" class="ref-today"></div>
-      </div>
-      <div class="res" id="ac-res"></div>
-      <div class="ref">ACOG Committee Opinion nº 700 (2017, reafirmada): Methods for Estimating the Due Date. Faixa de IG definida pela DUM na data do USG. Gestações por reprodução assistida: datar pela data da transferência embrionária.</div>
+      <div class="res" id="ig-res"></div>
+      <div class="ref">Critérios de redatação: ACOG Committee Opinion nº 700 (faixa definida pela IG da DUM na data do USG). CCN: Robinson & Fleming, recomendado até 84 mm. Gestações por reprodução assistida: datar pela data da transferência embrionária.</div>
     </div>
   </div>
 </section>
