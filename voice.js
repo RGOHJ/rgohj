@@ -271,7 +271,8 @@ const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 const IS_IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
 const STANDALONE = navigator.standalone===true || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
 // No app instalado na tela inicial do iPhone o reconhecimento do navegador não funciona: usar o ditado do teclado.
-const SR_OK = !!SR && !(IS_IOS && STANDALONE);
+// iPhone/iPad: o reconhecimento do Safari pede permissão repetidamente e falha após o 1º uso → usar só o ditado do teclado (recurso do sistema, sem pedido de permissão).
+const SR_OK = !!SR && !IS_IOS;
 function voiceApply(raw){
   const box=$('vz-out'); const fn=VOZ[voicePage]; if(!fn) return;
   const s=normalize(raw);
@@ -287,8 +288,7 @@ function voiceApply(raw){
   if(r.got.length && r.focus && $(r.focus)){ setTimeout(()=>{ const el=$(r.focus).closest('.card')||$(r.focus); el.scrollIntoView({behavior:'smooth',block:'center'}); el.classList.add('vz-flash'); setTimeout(()=>el.classList.remove('vz-flash'),1600); },150); }
 }
 function idleStatus(){
-  if(!SR_OK) return 'Toque no 🎤 do teclado para ditar e depois em Aplicar';
-  if(IS_IOS) return 'Toque no 🎤 do teclado (ou no microfone verde) e fale';
+  if(!SR_OK) return 'Toque no 🎤 do teclado, fale e depois em Aplicar';
   return 'Toque no microfone e fale';
 }
 function setListening(on){
@@ -328,6 +328,7 @@ function voiceRoute(){
   if(!voicePage) closeVoice();
 }
 document.addEventListener('DOMContentLoaded',()=>{
+  if(!SR_OK) $('vz-mic').style.display='none';
   $('vz-fab').onclick=openVoice; $('vz-close').onclick=closeVoice; $('vz-mic').onclick=startRec;
   $('vz-go').onclick=()=>voiceApply($('vz-txt').value);
   $('vz-txt').addEventListener('keydown',e=>{ if(e.key==='Enter'&&!e.shiftKey){ e.preventDefault(); voiceApply($('vz-txt').value); } });
