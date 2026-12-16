@@ -478,6 +478,17 @@ table.gl tr.tot td{font-weight:700;border-top:2px solid var(--line)}
       <div class="res" id="rc-res"></div>
       <div class="ref">Protocolo “Defectos del crecimiento fetal”, BCNatal (Hospital Clínic / Sant Joan de Déu), atualização de 22/04/2026. <b>Adaptação institucional:</b> percentil do PFE por Hadlock e Doppler fetal pela FMF (o protocolo original usa Figueras 2008 e Baschat 2003). Critérios de RCP e ACM exigem confirmação em 2 ocasiões com intervalo &gt; 12 h; diástole zero/reversa e ducto venoso, em 2 ocasiões.</div>
     </div>
+    <div class="card wide" id="inst-card">
+      <h2>Classificação por instituição</h2>
+      <p class="sub">Usa a IG, os índices do Doppler, o PFE e os achados marcados acima, com as curvas e os critérios publicados por cada instituição.</p>
+      <div class="row">
+        <div class="f" style="max-width:200px"><label>CA (opcional)</label><div class="unit"><input type="number" id="in-ca" step="0.1" inputmode="decimal"><span>mm</span></div></div>
+        <div class="f" style="flex:0 1 auto"><label>Sexo fetal (Barcelona)</label><div class="seg" id="in-sex"><button data-v="" class="on">Não informado</button><button data-v="F">Feminino</button><button data-v="M">Masculino</button></div></div>
+      </div>
+      <label class="opt" style="margin-bottom:10px"><input type="checkbox" id="in-cross"><span>Queda de mais de 2 quartis na curva de CA ou PFE em relação a exame anterior (critério Delphi/ISUOG)</span></label>
+      <div class="tabs" id="in-tabs"><button data-v="bcn">Barcelona (BCNatal)</button><button data-v="fmf">FMF</button><button data-v="smfm">SMFM/ACOG</button><button data-v="isuog">ISUOG (Delphi)</button></div>
+      <div class="res" id="in-res"></div>
+    </div>
   </div>
 </section>
 

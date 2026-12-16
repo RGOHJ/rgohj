@@ -26,6 +26,15 @@ const BIB = {
   ebrahimi:"Ebrahimi N, Maltepe C, Bournissen FG, Koren G. Nausea and vomiting of pregnancy: using the 24-hour Pregnancy-Unique Quantification of Emesis (PUQE-24) scale. J Obstet Gynaecol Can. 2009;31(9):803-807. doi: 10.1016/S1701-2163(16)34298-0. PMID: 19941704.",
   cox:"Cox JL, Holden JM, Sagovsky R. Detection of postnatal depression. Development of the 10-item Edinburgh Postnatal Depression Scale. Br J Psychiatry. 1987;150:782-6. doi: 10.1192/bjp.150.6.782. PMID: 3651732.",
   santos:"Santos IS, Matijasevich A, Tavares BF, Barros AJ, Botelho IP, Lapolli C, et al. Validation of the Edinburgh Postnatal Depression Scale (EPDS) in a sample of mothers from the 2004 Pelotas Birth Cohort Study. Cad Saude Publica. 2007;23(11):2577-88. doi: 10.1590/s0102-311x2007001100005. PMID: 17952250.",
+  rcog69:"Nelson-Piercy C, Dean C, Shehmar M, Gadsby R, O'Hara M, Hodson K, Nana M; Royal College of Obstetricians and Gynaecologists. The Management of Nausea and Vomiting in Pregnancy and Hyperemesis Gravidarum (Green-top Guideline No. 69). BJOG. 2024. doi: 10.1111/1471-0528.17739.",
+  arduini:"Arduini D, Rizzo G. Normal values of Pulsatility Index from fetal vessels: a cross-sectional study on 1556 healthy fetuses. J Perinat Med. 1990;18(3):165-72. doi: 10.1515/jpme.1990.18.3.165. PMID: 2200862.",
+  baschat:"Baschat AA, Gembruch U. The cerebroplacental Doppler ratio revisited. Ultrasound Obstet Gynecol. 2003;21(2):124-7. doi: 10.1002/uog.20. PMID: 12601831.",
+  fmf18:"Nicolaides KH, Wright D, Syngelaki A, Wright A, Akolekar R. Fetal Medicine Foundation fetal and neonatal population weight charts. Ultrasound Obstet Gynecol. 2018;52(1):44-51. doi: 10.1002/uog.19073. PMID: 29696704.",
+  figueras08:"Figueras F, Meler E, Iraola A, Eixarch E, Coll O, Figueras J, Francis A, Gratacos E, Gardosi J. Customized birthweight standards for a Spanish population. Eur J Obstet Gynecol Reprod Biol. 2008;136(1):20-4. doi: 10.1016/j.ejogrb.2006.12.015. PMID: 17287065.",
+  gardosi95:"Gardosi J, Mongelli M, Wilcox M, Chang A. An adjustable fetal weight standard. Ultrasound Obstet Gynecol. 1995;6(3):168-74. doi: 10.1046/j.1469-0705.1995.06030168.x. PMID: 8521065.",
+  gordijn16:"Gordijn SJ, Beune IM, Thilaganathan B, Papageorghiou A, Baschat AA, Baker PN, Silver RM, Wynia K, Ganzevoort W. Consensus definition of fetal growth restriction: a Delphi procedure. Ultrasound Obstet Gynecol. 2016;48(3):333-9. doi: 10.1002/uog.15884. PMID: 26909664.",
+  isuog20:"Lees CC, Stampalija T, Baschat A, da Silva Costa F, Ferrazzi E, Figueras F, Hecher K, Kingdom J, Poon LC, Salomon LJ, Unterscheider J. ISUOG Practice Guidelines: diagnosis and management of small-for-gestational-age fetus and fetal growth restriction. Ultrasound Obstet Gynecol. 2020;56(2):298-312. doi: 10.1002/uog.22134. PMID: 32738107.",
+  smfm52:"Society for Maternal-Fetal Medicine (SMFM); Martins JG, Biggio JR, Abuhamad A. Society for Maternal-Fetal Medicine Consult Series #52: Diagnosis and management of fetal growth restriction. Am J Obstet Gynecol. 2020;223(4):B2-B17. doi: 10.1016/j.ajog.2020.05.010.",
   msar:"Brasil. Ministério da Saúde. Secretaria de Atenção Primária à Saúde. Manual de gestação de alto risco. Brasília: Ministério da Saúde; 2022."
 };
 const PAGE_BIB = {
@@ -33,12 +42,14 @@ const PAGE_BIB = {
   'outros-ig':[['DUM, US, DPP, FIV e concepção',['acog700']],['CCN — Robinson',['robinson']],['CCN — INTERGROWTH-21st',['ig21crl']],['Saco gestacional (SG)',['daya']],['Biometria fetal (BF)',['hadlock84']]],
   'pct-peso-ca':[['Percentil do peso fetal',['hadlock91']],['Percentil da circunferência abdominal',['hadlock84']]],
   biometria:[['Percentis de DBP, CC, CA e CF',['hadlock84']],['Peso fetal estimado',['hadlock85']],['Percentil do peso fetal',['hadlock91']]],
-  doppler:[['IP da artéria umbilical, da ACM e RCP',['ciobanu']],['IP médio das artérias uterinas',['gomez']],['Estadiamento da RCF',['bcnatal','figueras']],['Peso fetal e percentil (cartão de RCF)',['hadlock85','hadlock91']]],
+  doppler:[['IP da artéria umbilical, da ACM e RCP (cartões principais)',['ciobanu']],['IP médio das artérias uterinas',['gomez']],['Estadiamento da RCF',['bcnatal','figueras']],['Peso fetal e percentil (cartão de RCF)',['hadlock85','hadlock91']],
+    ['Classificação por instituição — Barcelona (BCNatal)',['bcnatal','figueras08','gardosi95','arduini','baschat','gomez']],['Classificação por instituição — FMF',['fmf18','ciobanu','gordijn16']],
+    ['Classificação por instituição — SMFM/ACOG',['smfm52','hadlock91','hadlock84']],['Classificação por instituição — ISUOG (Delphi)',['isuog20','gordijn16']]],
   au:[['Curva CLAP / Ministério da Saúde',['fescina']],['INTERGROWTH-21st',['ig21sfh']]],
   glicemias:[['Metas glicêmicas na gestação',['sbd2026']]],
   imc:[['Classificação do IMC e ganho de peso gestacional',['kac','caderneta']]],
   bishop:[['Índice de Bishop',['bishop']]],
-  puqe:[['PUQE-24',['koren','ebrahimi']]],
+  puqe:[['PUQE-24 (pontos de corte: ≤ 6 leve, 7–12 moderada, ≥ 13 grave)',['koren','ebrahimi','rcog69']]],
   edimburgo:[['EPDS',['cox','santos']]],
   biblioteca:[['Manual',['msar']]]
 };
@@ -377,4 +388,130 @@ document.addEventListener('DOMContentLoaded',()=>{
   on(['pc-s','pc-d','pc-pfe','pc-ca'],calcPC);
   $('pc-clear').onclick=()=>{ ['pc-s','pc-d','pc-pfe','pc-ca'].forEach(i=>$(i).value=''); calcPC(); };
   renderBib();
+});
+
+/* =====================================================================
+   CLASSIFICAÇÃO POR INSTITUIÇÃO (Doppler / RCF)
+   ===================================================================== */
+let INST={tab:null, sex:''};
+const zP=(z)=>normCdf(z)*100;
+function arduiniUA(gd,v){ const w=Math.max(20,Math.min(42,Math.floor(gd/7))), r=ARDUINI_UA[w], sd=(r[2]-r[0])/(2*1.6449); return {p:zP((v-r[1])/sd), ref:r, tx:`Arduini 1990 (${w} sem): p5 ${f2(r[0])} · p50 ${f2(r[1])} · p95 ${f2(r[2])}`}; }
+function baschatP(gd,v,k){ const w=Math.max(20,Math.min(40,Math.floor(gd/7))), r=BASCHAT[w], m=r[k*2], sd=r[k*2+1]; return {p:zP((v-m)/sd), tx:`Baschat 2003 (${w} sem): média ${f2(m)} ± ${f2(sd)} (p5 ${f2(m-1.6449*sd)})`}; }
+function fmfDopP(gd,v,i){ const r=dopRef(gd,i); return {p:zP((L10(v)-L10(r.p50))/r.sd), tx:`FMF 2019: p5 ${f2(r.p5)} · p50 ${f2(r.p50)} · p95 ${f2(r.p95)}`}; }
+function gomezP(gd,v){ const r=utaRef(gd); return {p:zP((Math.log(v)-Math.log(r.p50))/r.sd), tx:`Gómez 2008: p95 ${f2(r.p95)}`}; }
+function hadEFWP(gd,v){ const m=efwMean1991(gd/7); return {p:zP((v-m)/(0.127*m)), tx:`Hadlock 1991: p10 ${f0(m*(1-1.2816*0.127))} g · p50 ${f0(m)} g`}; }
+function hadACP(gd,v){ const m=HAD.ca.mean(gd/7)*10; return {p:zP((v-m)/(HAD.ca.sd*10)), tx:`Hadlock 1984: p10 ${f0(m-1.2816*13.4)} mm · p50 ${f0(m)} mm`}; }
+const FMF_Z=FMF_EFW_P.map(p=>normInv(p/100));
+function fmfEFWP(gd,v){ const wf=(gd-3)/7; const a=Math.max(20,Math.min(40,Math.floor(wf))), t=Math.max(0,Math.min(1,wf-a)), A=FMF_EFW[a], B=FMF_EFW[a+1];
+  const col=A.map((x,i)=>Math.exp(Math.log(x)+(Math.log(B[i])-Math.log(x))*t)), lv=Math.log(v), lc=col.map(Math.log); let z;
+  if(lv<=lc[1]) z=FMF_Z[0]+(lv-lc[0])*(FMF_Z[1]-FMF_Z[0])/(lc[1]-lc[0]);
+  else if(lv>=lc[7]) z=FMF_Z[7]+(lv-lc[7])*(FMF_Z[8]-FMF_Z[7])/(lc[8]-lc[7]);
+  else for(let k=0;k<8;k++) if(lv<=lc[k+1]){ z=FMF_Z[k]+(lv-lc[k])*(FMF_Z[k+1]-FMF_Z[k])/(lc[k+1]-lc[k]); break; }
+  return {p:zP(z), tx:`FMF 2018: p10 ${f0(col[2])} g · p50 ${f0(col[4])} g`, out:(gd<143||gd>290)}; }
+function bcnEFWP(gd,v,sex){ const g=gd/7, T=3269.47+(sex==='M'?51.79:sex==='F'?-51.79:0), pr=(299.1-31.85*g+1.094*g*g-0.01055*g*g*g)/100, m=T*pr;
+  return {p:zP((v-m)/(0.11*m)), tx:`Figueras/Gardosi: p10 ${f0(m*(1-1.2816*0.11))} g · p50 ${f0(m)} g (${sex==='M'?'masculino':sex==='F'?'feminino':'sexo não informado'})`}; }
+
+function instData(){
+  const gd=gaDaysFrom('dp-s','dp-d'); let utm=num('dp-utm'); const utd=num('dp-utd'), ute=num('dp-ute'); if(utd!==null&&ute!==null) utm=(utd+ute)/2;
+  return {gd, ua:num('dp-ua'), mca:num('dp-mca'), utm, pfe:num('rc-pfe'), ca:num('in-ca'), aedv:chk('rc-aedv'), redv:chk('rc-redv'), dvpi:chk('rc-dvpi'), dva:chk('rc-dva'), ctg:chk('rc-ctg'), pe:chk('rc-pe'), cross:chk('in-cross')};
+}
+function delphi(g, efwP, acP, uaHi, cprLo, utaHi, absent, cross){
+  const minP=Math.min(efwP==null?101:efwP, acP==null?101:acP), crit=[];
+  if(g<32){
+    if(minP<3) crit.push('PFE ou CA < p3'); if(absent) crit.push('diástole zero/reversa na AU');
+    if(crit.length) return {fgr:true, tipo:'RCF precoce (< 32 semanas)', crit};
+    if(minP<10&&(uaHi||utaHi)){ crit.push('PFE ou CA < p10'); if(uaHi) crit.push('IP AU > p95'); if(utaHi) crit.push('IP uterinas > p95'); return {fgr:true,tipo:'RCF precoce (< 32 semanas)',crit}; }
+  } else {
+    if(minP<3) return {fgr:true,tipo:'RCF tardia (≥ 32 semanas)',crit:['PFE ou CA < p3']};
+    const c=[]; if(minP<10) c.push('PFE ou CA < p10'); if(cross) c.push('queda > 2 quartis'); if(cprLo||uaHi) c.push(cprLo?'RCP < p5':'IP AU > p95');
+    if(c.length>=2) return {fgr:true,tipo:'RCF tardia (≥ 32 semanas)',crit:c};
+  }
+  if(minP<10) return {fgr:false,tipo:'PIG — não preenche critérios de RCF (Delphi)',crit:['PFE ou CA < p10 sem critérios adicionais']};
+  return {fgr:false,tipo:'Não é PIG nem RCF',crit:[]};
+}
+function calcInst(){
+  const t=INST.tab; if(!t) return showRes('in-res');
+  const d=instData();
+  if(d.gd===null||isNaN(d.gd)) return showRes('in-res',`<div class="note" style="margin:0">Informe a IG no cartão do Doppler.</div>`);
+  if(d.pfe===null&&d.ca===null) return showRes('in-res',`<div class="note" style="margin:0">Informe o PFE (cartão de RCF) ou a CA.</div>`);
+  const g=d.gd/7, rows=[], cp=[], warn=[]; let efw=null, ac=null, ua=null, mca=null, cpr=null, uta=null;
+  const row=(nome,val,r,unit='',flag='')=>{ rows.push(`<tr><td><b>${nome}</b></td><td>${val}${unit}</td><td>${pctLabel(r.p)}${flag?` <span class="tag bad">${flag}</span>`:''}</td><td class="note" style="font-size:12px">${r.tx}</td></tr>`); cp.push(`${nome} ${val}${unit} (${pctLabel(r.p)})`); };
+  const absent=d.aedv||d.redv;
+  let titulo='', cls='warn', extra='', bibk=[];
+  if(t==='bcn'){
+    bibk=['bcnatal','figueras08','gardosi95','arduini','baschat','gomez'];
+    if(d.pfe!==null){ efw=bcnEFWP(d.gd,d.pfe,INST.sex); row('PFE',f0(d.pfe),efw,' g'); }
+    if(d.ua!==null){ ua=arduiniUA(d.gd,d.ua); row('IP AU',f2(d.ua),ua,'',ua.p>95?'> p95':''); }
+    if(d.mca!==null){ mca=baschatP(d.gd,d.mca,0); row('IP ACM',f2(d.mca),mca,'',mca.p<5?'< p5':''); }
+    if(d.ua&&d.mca){ cpr=baschatP(d.gd,d.mca/d.ua,1); row('RCP',f2(d.mca/d.ua),cpr,'',cpr.p<5?'< p5':''); }
+    if(d.utm!==null){ uta=gomezP(d.gd,d.utm); row('IP médio uterinas',f2(d.utm),uta,'',uta.p>95?'> p95':''); }
+    if(!efw){ titulo='Informe o PFE para o estadiamento de Barcelona'; }
+    else {
+      const lt10=efw.p<10, lt3=efw.p<3, uaA=ua&&ua.p>95, mcaA=mca&&mca.p<5, cprA=cpr&&cpr.p<5, utaA=uta&&uta.p>95;
+      let est=null, crit=[], seg='', parto='', via='';
+      if(!lt10){ titulo='Não é PIG nem RCF (PFE ≥ p10)'; cls='ok'; }
+      else {
+        if(d.dva||d.ctg){ est='IV'; if(d.dva) crit.push('DV com onda a ausente/reversa ou pulsação venosa umbilical'); if(d.ctg) crit.push('CTG alterada'); }
+        else if(d.redv||d.dvpi){ est='III'; if(d.redv) crit.push('diástole reversa na AU'); if(d.dvpi) crit.push('IP DV > p95'); }
+        else if(d.aedv){ est='II'; crit.push('diástole zero na AU'); }
+        else if(lt3||uaA||mcaA||cprA||utaA){ est='I'; if(lt3) crit.push('PFE < p3'); if(uaA) crit.push('IP AU > p95'); if(mcaA) crit.push('IP ACM < p5'); if(cprA) crit.push('RCP < p5'); if(utaA) crit.push('IP uterinas > p95'); }
+        if(!est){ titulo='PIG (pequeno para a idade gestacional)'; crit.push('PFE entre p3 e p10 com Doppler normal'); seg='a cada 2–3 semanas'; parto='a partir de 40 semanas'; via='parto vaginal não contraindicado'; }
+        else { titulo=`RCF estágio ${est}`; cls=est==='I'?'warn':'bad';
+          if(est==='I'){ seg='a cada 1–2 semanas'; via='parto vaginal não contraindicado'; const pp=[]; if(cprA||mcaA) pp.push('RCP/ACM < p5: 37 semanas'); if(lt3||utaA) pp.push('PFE < p3 ou uterinas > p95: 37 semanas (38 semanas se sFlt-1/PlGF < 38)'); if(uaA) pp.push('IP AU > p95: 37 semanas (a partir de 34 semanas se sFlt-1/PlGF ≥ 655)'); parto=pp.join('; '); }
+          if(est==='II'){ seg='a cada 2–4 dias'; parto='a partir de 32–34 semanas (em geral 32)'; via='cesárea eletiva'; }
+          if(est==='III'){ seg='a cada 24–48 horas'; parto='a partir de 30 semanas'; via='cesárea eletiva'; }
+          if(est==='IV'){ seg='a cada 6–12 horas (> 26 semanas, durante a maturação pulmonar); < 26 semanas: individualizar'; parto='a partir de 26 semanas'; via='cesárea eletiva'; } }
+        extra=`<dl class="kv"><dt>Critério(s)</dt><dd>${crit.join('; ')}</dd><dt>Seguimento</dt><dd>${seg}${d.pe&&est!=='IV'?' — <b>com pré-eclâmpsia grave, seguir como o estágio seguinte</b>':''}</dd><dt>Finalização</dt><dd>${parto}</dd><dt>Via de parto</dt><dd>${via}</dd></dl>`;
+        cp.push(`${titulo} — ${crit.join('; ')}. Seguimento: ${seg}. Finalização: ${parto}; ${via}`);
+      }
+      if(!INST.sex) warn.push('Sexo fetal não informado: o BCNatal ajusta o percentil do PFE pelo sexo.');
+      warn.push('Percentil do PFE pela curva personalizada de Figueras 2008 (peso ótimo no termo) com a proporcionalidade de Gardosi 1995, sem ajuste materno. O protocolo só personaliza por altura/peso maternos se altura ≤ 150 cm ou peso ≤ 50 kg.');
+    }
+  } else {
+    bibk = t==='fmf'?['fmf18','ciobanu','gordijn16','gomez'] : t==='smfm'?['smfm52','hadlock91','hadlock84','ciobanu'] : ['isuog20','gordijn16','hadlock91','hadlock84','ciobanu','gomez'];
+    if(d.pfe!==null){ efw = t==='fmf'? fmfEFWP(d.gd,d.pfe) : hadEFWP(d.gd,d.pfe); row('PFE',f0(d.pfe),efw,' g'); if(efw.out) warn.push('FMF 2018: curva de peso de 20+3 a 41+3 semanas — fora disso o valor é extrapolado.'); }
+    if(d.ca!==null){ ac=hadACP(d.gd,d.ca); row('CA',f1(d.ca),ac,' mm'); }
+    if(d.ua!==null){ ua=fmfDopP(d.gd,d.ua,0); row('IP AU',f2(d.ua),ua,'',ua.p>95?'> p95':''); }
+    if(t!=='smfm' && d.mca!==null){ mca=fmfDopP(d.gd,d.mca,1); row('IP ACM',f2(d.mca),mca,'',mca.p<5?'< p5':''); }
+    if(t!=='smfm' && d.ua&&d.mca){ cpr=fmfDopP(d.gd,d.mca/d.ua,2); row('RCP',f2(d.mca/d.ua),cpr,'',cpr.p<5?'< p5':''); }
+    if(t!=='smfm' && d.utm!==null){ uta=gomezP(d.gd,d.utm); row('IP médio uterinas',f2(d.utm),uta,'',uta.p>95?'> p95':''); }
+    const efP=efw?efw.p:null, acP=ac?ac.p:null;
+    if(t==='smfm'){
+      const minP=Math.min(efP==null?101:efP, acP==null?101:acP);
+      if(minP>=10){ titulo='Não preenche critério de RCF (PFE e CA ≥ p10)'; cls='ok'; }
+      else {
+        const sev=efP!=null&&efP<3, uaA=ua&&ua.p>95; let parto, seg;
+        titulo= sev?'RCF grave (PFE < p3)':'RCF (PFE ou CA < p10)'; cls=(sev||absent||uaA)?'bad':'warn';
+        if(d.redv){ parto='30–32 semanas'; seg='internação e vigilância intensiva'; }
+        else if(d.aedv){ parto='33–34 semanas'; seg='vigilância intensiva (Doppler e avaliação fetal frequentes)'; }
+        else if(uaA||sev){ parto='37 semanas'; seg='Doppler da AU semanal'; }
+        else { parto='38–39 semanas'; seg='Doppler da AU seriado (a cada 1–2 semanas)'; }
+        extra=`<dl class="kv"><dt>Doppler AU</dt><dd>${d.redv?'diástole reversa':d.aedv?'diástole zero':uaA?'resistência aumentada (IP > p95)':ua?'normal':'não informado'}</dd><dt>Seguimento</dt><dd>${seg}</dd><dt>Parto</dt><dd>${parto}</dd></dl>`;
+        cp.push(`${titulo} — parto ${parto} (SMFM)`);
+        if(!ua&&!absent) warn.push('Informe o IP da AU: a conduta da SMFM depende do Doppler umbilical.');
+      }
+      warn.push('A SMFM recomenda curva populacional (Hadlock) e não define tabela própria para o IP da AU; o app usa a referência da FMF para o IP AU.');
+    } else {
+      const r=delphi(g, efP, acP, ua&&ua.p>95, cpr&&cpr.p<5, uta&&uta.p>95, absent, d.cross);
+      titulo=r.tipo; cls=r.fgr?'bad':(r.crit.length?'warn':'ok');
+      if(r.crit.length) extra=`<dl class="kv"><dt>Critério(s)</dt><dd>${r.crit.join('; ')}</dd></dl>`;
+      cp.push(`${titulo}${r.crit.length?' — '+r.crit.join('; '):''} (${t==='fmf'?'FMF/Delphi':'ISUOG/Delphi'})`);
+      if(t==='fmf') warn.push('A FMF não tem estadiamento próprio: classificação pelo consenso Delphi (Gordijn 2016), com as curvas da FMF. Uterinas: Gómez 2008. CA: Hadlock.');
+      else warn.push('A ISUOG (2020) adota a definição Delphi e recomenda uma curva populacional; o app usa Hadlock para PFE/CA e FMF para o Doppler.');
+      if(g>=32 && !d.cross) warn.push('Critério “queda > 2 quartis” não marcado — exige exame anterior.');
+    }
+  }
+  const nome={bcn:'Barcelona (BCNatal)',fmf:'FMF',smfm:'SMFM/ACOG',isuog:'ISUOG (Delphi)'}[t];
+  let html=`<div class="big">${titulo}</div><div style="margin:4px 0 8px"><span class="tag ${cls}">${nome} · ${ga(d.gd).short}</span></div>
+    <table class="bio" style="margin-bottom:8px"><thead><tr><th>Parâmetro</th><th>Valor</th><th>Percentil</th><th>Referência</th></tr></thead><tbody>${rows.join('')}</tbody></table>${extra}`;
+  warn.forEach(w=>html+=`<div class="note">• ${w}</div>`);
+  html+=`<div class="ref">Referências: ${bibk.map(k=>BIB[k].split('. ')[0]+' '+(BIB[k].match(/\b(19|20)\d{2}\b/)||[''])[0]).join(' · ')}</div>`;
+  showRes('in-res',html,`${nome} — IG ${ga(d.gd).short}: ${cp.join('; ')}.`);
+}
+document.addEventListener('DOMContentLoaded',()=>{
+  $('in-tabs').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; INST.tab=b.dataset.v; $('in-tabs').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b)); calcInst(); });
+  segmented('in-sex',v=>{ INST.sex=v; calcInst(); });
+  on(['in-ca','dp-s','dp-d','dp-ua','dp-mca','dp-utd','dp-ute','dp-utm','rc-pfe'],calcInst);
+  ['in-cross','rc-aedv','rc-redv','rc-dvpi','rc-dva','rc-ctg','rc-pe'].forEach(i=>$(i).addEventListener('change',calcInst));
+  $('in-cross').addEventListener('change',e=>e.target.closest('.opt').classList.toggle('sel',e.target.checked));
 });

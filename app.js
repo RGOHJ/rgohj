@@ -308,15 +308,15 @@ function buildPUQE(){
     radioGroup('pq2','2. Nas últimas 24 horas, quantas vezes você vomitou?',[['Nenhuma',1],['1–2 vezes',2],['3–4 vezes',3],['5–6 vezes',4],['≥ 7 vezes',5]])+
     radioGroup('pq3','3. Nas últimas 24 horas, quantas vezes teve ânsia de vômito sem vomitar?',[['Nenhuma',1],['1–2 vezes',2],['3–4 vezes',3],['5–6 vezes',4],['≥ 7 vezes',5]])+
     `<div class="res" id="puqe-res"></div>`+resetBtn('puqe')+
-    `<div class="ref">PUQE-24 (Koren 2002; Ebrahimi 2009). Pontuação 3–15: ≤ 6 leve · 7–11 moderada · ≥ 12 grave.</div>`;
+    `<div class="ref">PUQE-24 (Koren 2002; Ebrahimi 2009). Pontuação 3–15: ≤ 6 leve · 7–12 moderada · ≥ 13 grave.</div>`;
   c.addEventListener('change',()=>{ markSel(c); calcPUQE(); });
 }
 function calcPUQE(){
   const v=readRadios(['pq1','pq2','pq3']); if(v.some(x=>x===null)) return showRes('puqe-res', v.some(x=>x!==null)?`<div class="note" style="margin:0">Responda as 3 perguntas.</div>`:null);
   const s=v[0]+v[1]+v[2]; let cl,cls;
-  if(s<=6){cl='Náuseas e vômitos leves';cls='ok';} else if(s<=11){cl='Náuseas e vômitos moderados';cls='warn';} else {cl='Náuseas e vômitos graves';cls='bad';}
+  if(s<=6){cl='Náuseas e vômitos leves';cls='ok';} else if(s<=12){cl='Náuseas e vômitos moderados';cls='warn';} else {cl='Náuseas e vômitos graves';cls='bad';}
   let html=`<div class="big">PUQE ${s}</div><div style="margin-top:6px"><span class="tag ${cls}">${cl}</span></div>`;
-  if(s>=12) html+=`<div class="alert bad">Escore grave: avaliar desidratação, distúrbios hidroeletrolíticos, cetonúria e perda de peso (hiperêmese gravídica).</div>`;
+  if(s>=13) html+=`<div class="alert bad">Escore grave: avaliar desidratação, distúrbios hidroeletrolíticos, cetonúria e perda de peso (hiperêmese gravídica).</div>`;
   showRes('puqe-res',html,`PUQE-24: ${s} pontos (${cl.toLowerCase()}).`);
 }
 
