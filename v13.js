@@ -44,8 +44,8 @@ const PAGE_BIB = {
   'pct-peso-ca':[['Percentil do peso fetal',['hadlock91']],['Percentil da circunferência abdominal',['hadlock84']]],
   biometria:[['Percentis de DBP, CC, CA e CF',['hadlock84']],['Peso fetal estimado',['hadlock85']],['Percentil do peso fetal',['hadlock91']]],
   doppler:[['IP da artéria umbilical, da ACM e RCP (cartões principais)',['ciobanu']],['IP médio das artérias uterinas',['gomez']],['Estadiamento da RCF',['bcnatal','figueras']],['Peso fetal e percentil (cartão de RCF)',['hadlock85','hadlock91']],
-    ['Classificação por instituição — Barcelona (BCNatal)',['bcnatal','figueras08','gardosi95','arduini','baschat','gomez']],['Classificação por instituição — FMF',['fmf18','ciobanu','gordijn16']],
-    ['Classificação por instituição — SMFM/ACOG',['smfm52','hadlock91','hadlock84']],['Classificação por instituição — ISUOG (Delphi)',['isuog20','gordijn16']]],
+    ['Protocolos de RCF — Barcelona (BCNatal)',['bcnatal','figueras08','gardosi95','arduini','baschat','gomez']],['Protocolos de RCF — FMF',['fmf18','ciobanu','gordijn16']],
+    ['Protocolos de RCF — SMFM/ACOG',['smfm52','hadlock91','hadlock84']],['Protocolos de RCF — ISUOG (Delphi)',['isuog20','gordijn16']]],
   au:[['Curva CLAP / Ministério da Saúde',['fescina']],['INTERGROWTH-21st',['ig21sfh']]],
   glicemias:[['Metas glicêmicas na gestação',['sbd2026']]],
   imc:[['Curvas de ganho de peso gestacional',['kac']],['Faixas de ganho recomendado',['carrilho23','caderneta']]],
@@ -393,7 +393,7 @@ document.addEventListener('DOMContentLoaded',()=>{
 });
 
 /* =====================================================================
-   CLASSIFICAÇÃO POR INSTITUIÇÃO (Doppler / RCF)
+   PROTOCOLOS DE RCF (Doppler / RCF)
    ===================================================================== */
 let INST={tab:null, sex:''};
 const zP=(z)=>normCdf(z)*100;
@@ -538,7 +538,7 @@ const IM_FLAG={aedv:'Diástole zero na artéria umbilical', redv:'Diástole reve
 function imNum(id,lab,unit,step='0.01'){ return `<div class="f"><label>${lab}</label>${unit?`<div class="unit"><input type="number" id="${id}" step="${step}" inputmode="decimal"><span>${unit}</span></div>`:`<input type="number" id="${id}" step="${step}" inputmode="decimal">`}</div>`; }
 function openInst(t){
   const c=INST_CFG[t]; INST.tab=t; INST.sex='';
-  $('im-title').textContent='Classificação — '+c.t; $('im-intro').innerHTML=c.intro; $('im-refs').innerHTML=''; showRes('in-res');
+  $('im-title').textContent='Protocolos de RCF — '+c.t; $('im-intro').innerHTML=c.intro; $('im-refs').innerHTML=''; showRes('in-res');
   let h='';
   c.f.forEach(k=>{
     if(k==='ga') h+=`<div class="im-sec">Idade gestacional</div><div class="row"><div class="f sm"><label>semanas</label><input type="number" id="m-s" inputmode="numeric"></div><div class="f sm"><label>dias</label><input type="number" id="m-d" inputmode="numeric"></div></div>`;
