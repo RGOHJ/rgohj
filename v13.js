@@ -395,6 +395,14 @@ document.addEventListener('DOMContentLoaded',()=>{
    ===================================================================== */
 let INST={tab:null, sex:''};
 const zP=(z)=>normCdf(z)*100;
+/* BCNatal — fórmulas da calculadora oficial (fetalmedicinebarcelona.org/calc, calc.js), conferidas em dez/2026 */
+function bcnUA(gd,v){ const g=gd/7, m=3.55219-0.13558*g+0.00174*g*g, sd=0.299; return {p:zP((v-m)/sd), tx:`BCNatal (Arduini): média ${f2(m)}, p95 ${f2(m+1.6449*sd)}`}; }
+function bcnMCA(gd,v){ const g=gd/7, m=-2.7317+0.3335*g-0.0058*g*g, sd=-0.88005+0.08182*g-0.00133*g*g; return {p:zP((v-m)/sd), tx:`BCNatal (Baschat): média ${f2(m)}, p5 ${f2(m-1.6449*sd)}`}; }
+function bcnCPR(gd,v){ const g=gd/7, m=-4.0636+0.383*g-0.0059*g*g, sd=-0.9664+0.09027*g-0.0014*g*g; return {p:zP((v-m)/sd), tx:`BCNatal (Baschat): média ${f2(m)}, p5 ${f2(m-1.6449*sd)}`}; }
+function bcnUtA(gd,v){ const m=1.39-0.012*gd+1.98e-5*gd*gd, sd=0.272-0.000259*gd; return {p:zP((Math.log(v)-m)/sd), tx:`BCNatal (Gómez): p95 ${f2(Math.exp(m+1.6449*sd))}`}; }
+function bcnEFW(gd,v,fem){ const g=gd/7, T=3431.640+(fem?-103.056:0), pr=2.991-0.3185*g+0.01094*g*g-0.0001055*g*g*g, p50=T*pr, s=(p50-0.86*p50)/1.28, adj=v-(69.906-0.023*v);
+  return {p:zP((adj-p50)/s), tx:`BCNatal (Figueras/Gardosi, ${fem?'feminino':'masculino'}): p10 ${f0(0.86*p50)} g · p50 ${f0(p50)} g`}; }
+const bcnLab=(p)=>p<1?'< p1':p>99?'> p99':'p'+Math.round(p);
 function arduiniUA(gd,v){ const w=Math.max(20,Math.min(42,Math.floor(gd/7))), r=ARDUINI_UA[w], sd=(r[2]-r[0])/(2*1.6449); return {p:zP((v-r[1])/sd), ref:r, tx:`Arduini 1990 (${w} sem): p5 ${f2(r[0])} · p50 ${f2(r[1])} · p95 ${f2(r[2])}`}; }
 function baschatP(gd,v,k){ const w=Math.max(20,Math.min(40,Math.floor(gd/7))), r=BASCHAT[w], m=r[k*2], sd=r[k*2+1]; return {p:zP((v-m)/sd), tx:`Baschat 2003 (${w} sem): média ${f2(m)} ± ${f2(sd)} (p5 ${f2(m-1.6449*sd)})`}; }
 function fmfDopP(gd,v,i){ const r=dopRef(gd,i); return {p:zP((L10(v)-L10(r.p50))/r.sd), tx:`FMF 2019: p5 ${f2(r.p5)} · p50 ${f2(r.p50)} · p95 ${f2(r.p95)}`}; }
@@ -433,19 +441,21 @@ function calcInst(){
   const t=INST.tab; if(!t) return showRes('in-res');
   const d=instData();
   if(d.gd===null||isNaN(d.gd)) return showRes('in-res',`<div class="note" style="margin:0">Informe a IG no cartão do Doppler.</div>`);
-  if(d.pfe===null&&d.ca===null) return showRes('in-res',`<div class="note" style="margin:0">Informe o PFE (cartão de RCF) ou a CA.</div>`);
+  if([d.pfe,d.ca,d.ua,d.mca,d.utm].every(x=>x===null)) return showRes('in-res',`<div class="note" style="margin:0">Informe o PFE (cartão de RCF), a CA ou os índices do Doppler.</div>`);
   const g=d.gd/7, rows=[], cp=[], warn=[]; let efw=null, ac=null, ua=null, mca=null, cpr=null, uta=null;
   const row=(nome,val,r,unit='',flag='')=>{ rows.push(`<tr><td><b>${nome}</b></td><td>${val}${unit}</td><td>${pctLabel(r.p)}${flag?` <span class="tag bad">${flag}</span>`:''}</td><td class="note" style="font-size:12px">${r.tx}</td></tr>`); cp.push(`${nome} ${val}${unit} (${pctLabel(r.p)})`); };
   const absent=d.aedv||d.redv;
   let titulo='', cls='warn', extra='', bibk=[];
   if(t==='bcn'){
     bibk=['bcnatal','figueras08','gardosi95','arduini','baschat','gomez'];
-    if(d.pfe!==null){ efw=bcnEFWP(d.gd,d.pfe,INST.sex); row('PFE',f0(d.pfe),efw,' g'); }
-    if(d.ua!==null){ ua=arduiniUA(d.gd,d.ua); row('IP AU',f2(d.ua),ua,'',ua.p>95?'> p95':''); }
-    if(d.mca!==null){ mca=baschatP(d.gd,d.mca,0); row('IP ACM',f2(d.mca),mca,'',mca.p<5?'< p5':''); }
-    if(d.ua&&d.mca){ cpr=baschatP(d.gd,d.mca/d.ua,1); row('RCP',f2(d.mca/d.ua),cpr,'',cpr.p<5?'< p5':''); }
-    if(d.utm!==null){ uta=gomezP(d.gd,d.utm); row('IP médio uterinas',f2(d.utm),uta,'',uta.p>95?'> p95':''); }
-    if(!efw){ titulo='Informe o PFE para o estadiamento de Barcelona'; }
+    const rowB=(nome,val,r,unit='',flag='')=>{ rows.push(`<tr><td><b>${nome}</b></td><td>${val}${unit}</td><td>${bcnLab(r.p)}${flag?` <span class="tag bad">${flag}</span>`:''}</td><td class="note" style="font-size:12px">${r.tx}</td></tr>`); cp.push(`${nome} ${val}${unit} (${bcnLab(r.p)})`); };
+    if(d.pfe!==null){ if(!INST.sex){ const f=bcnEFW(d.gd,d.pfe,true), m=bcnEFW(d.gd,d.pfe,false); rows.push(`<tr><td><b>PFE</b></td><td>${f0(d.pfe)} g</td><td>♀ ${bcnLab(f.p)} · ♂ ${bcnLab(m.p)}</td><td class="note" style="font-size:12px">Informe o sexo fetal</td></tr>`); }
+      else { efw=bcnEFW(d.gd,d.pfe,INST.sex==='F'); rowB('PFE',f0(d.pfe),efw,' g'); } }
+    if(d.ua!==null){ ua=bcnUA(d.gd,d.ua); rowB('IP AU',f2(d.ua),ua,'',ua.p>95?'> p95':''); }
+    if(d.mca!==null){ mca=bcnMCA(d.gd,d.mca); rowB('IP ACM',f2(d.mca),mca,'',mca.p<5?'< p5':''); }
+    if(d.ua&&d.mca){ cpr=bcnCPR(d.gd,d.mca/d.ua); rowB('RCP',f2(d.mca/d.ua),cpr,'',cpr.p<5?'< p5':''); }
+    if(d.utm!==null){ uta=bcnUtA(d.gd,d.utm); rowB('IP médio uterinas',f2(d.utm),uta,'',uta.p>95?'> p95':''); }
+    if(!efw){ titulo= d.pfe!==null&&!INST.sex ? 'Informe o sexo fetal para o estadiamento de Barcelona' : 'Informe o PFE para o estadiamento de Barcelona'; }
     else {
       const lt10=efw.p<10, lt3=efw.p<3, uaA=ua&&ua.p>95, mcaA=mca&&mca.p<5, cprA=cpr&&cpr.p<5, utaA=uta&&uta.p>95;
       let est=null, crit=[], seg='', parto='', via='';
@@ -464,8 +474,7 @@ function calcInst(){
         extra=`<dl class="kv"><dt>Critério(s)</dt><dd>${crit.join('; ')}</dd><dt>Seguimento</dt><dd>${seg}${d.pe&&est!=='IV'?' — <b>com pré-eclâmpsia grave, seguir como o estágio seguinte</b>':''}</dd><dt>Finalização</dt><dd>${parto}</dd><dt>Via de parto</dt><dd>${via}</dd></dl>`;
         cp.push(`${titulo} — ${crit.join('; ')}. Seguimento: ${seg}. Finalização: ${parto}; ${via}`);
       }
-      if(!INST.sex) warn.push('Sexo fetal não informado: o BCNatal ajusta o percentil do PFE pelo sexo.');
-      warn.push('Percentil do PFE pela curva personalizada de Figueras 2008 (peso ótimo no termo) com a proporcionalidade de Gardosi 1995, sem ajuste materno. O protocolo só personaliza por altura/peso maternos se altura ≤ 150 cm ou peso ≤ 50 kg.');
+      warn.push('Percentis calculados com as mesmas fórmulas da calculadora oficial do BCNatal (peso ajustado por IG e sexo; AU, ACM, RCP e uterinas). O protocolo só personaliza o peso por altura/peso maternos se altura ≤ 150 cm ou peso ≤ 50 kg.');
     }
   } else {
     bibk = t==='fmf'?['fmf18','ciobanu','gordijn16','gomez'] : t==='smfm'?['smfm52','hadlock91','hadlock84','ciobanu'] : ['isuog20','gordijn16','hadlock91','hadlock84','ciobanu','gomez'];
@@ -476,6 +485,8 @@ function calcInst(){
     if(t!=='smfm' && d.ua&&d.mca){ cpr=fmfDopP(d.gd,d.mca/d.ua,2); row('RCP',f2(d.mca/d.ua),cpr,'',cpr.p<5?'< p5':''); }
     if(t!=='smfm' && d.utm!==null){ uta=gomezP(d.gd,d.utm); row('IP médio uterinas',f2(d.utm),uta,'',uta.p>95?'> p95':''); }
     const efP=efw?efw.p:null, acP=ac?ac.p:null;
+    if(efP===null&&acP===null){ titulo='Informe o PFE ou a CA para classificar'; cls='warn'; }
+    else
     if(t==='smfm'){
       const minP=Math.min(efP==null?101:efP, acP==null?101:acP);
       if(minP>=10){ titulo='Não preenche critério de RCF (PFE e CA ≥ p10)'; cls='ok'; }
