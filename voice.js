@@ -192,6 +192,20 @@ const VOZ = {
       return {got,warn,focus: (seg.pfe!=null?'rc-res':'dp-res')};
     }
   },
+  'pct-peso-ca':{
+    hint:'Ex.: “30 semanas e 2 dias, peso 1400, CA 255”.',
+    apply(s){
+      const seg=segments(s,[['ig',/\b(idade gestacional|ig)\b/],
+        ['pfe',/\b(peso fetal estimado|peso fetal|peso|pfe)\b/],
+        ['ca',/\b(circunferencia abdominal|abdominal|abdome|ca|c a)\b/]]);
+      const got=[], warn=[];
+      const g=findGA(seg.ig!=null?seg.ig:s);
+      if(g!==null){ setGA('pc-s','pc-d',g); got.push(`IG ${ga(g).short}`); } else warn.push('Não entendi a IG.');
+      if(seg.pfe!=null){ let n=firstNum(seg.pfe); if(n!==null){ if(n<10) n=n*1000; setv('pc-pfe',Math.round(n)); got.push(`PFE ${f0(n)} g`); } }
+      if(seg.ca!=null){ let n=firstNum(seg.ca); if(n!==null){ if(n<50) n=n*10; setv('pc-ca',String(Math.round(n*10)/10)); got.push(`CA ${f1(n)} mm`); } }
+      return {got,warn,focus:'pc-pfe-o'};
+    }
+  },
   au:{
     hint:'Ex.: “30 semanas, altura uterina 27”.',
     apply(s){

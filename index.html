@@ -172,6 +172,16 @@ footer.disc{font-size:12px;color:var(--muted);margin-top:30px;border-top:1px sol
 .fx th{color:var(--muted);font-size:12px}
 .fx code{font-size:12.5px;background:var(--g50);padding:1px 4px;border-radius:4px}
 .bf-used{font-size:14px;margin:6px 0}
+.inst-btns{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
+.inst-btns .btn{justify-content:center;padding:14px 12px}
+.modal{position:fixed;inset:0;z-index:70;background:rgba(11,30,20,.45);display:none;align-items:flex-start;justify-content:center;padding:24px 12px;overflow:auto}
+.modal.open{display:flex}
+.modal-box{background:#fff;border-radius:16px;box-shadow:0 18px 50px rgba(0,0,0,.25);width:min(760px,100%);padding:18px 18px 14px}
+.modal-head{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.modal-head h2{margin:0;flex:1}
+.im-sec{font-size:12px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);font-weight:700;margin:12px 0 6px}
+body.modal-open{overflow:hidden}
+@media (max-width:600px){.modal{padding:0}.modal-box{border-radius:0;min-height:100%}}
 .pc-line{display:flex;align-items:flex-end;gap:14px;margin-bottom:10px}
 .pc-line .f{flex:0 1 200px}
 .pc-out{flex:1;min-height:42px;display:flex;align-items:center;gap:10px;font-family:var(--head);font-size:22px;font-weight:600;color:var(--g900)}
@@ -280,7 +290,7 @@ table.gl tr.tot td{font-weight:700;border-top:2px solid var(--line)}
   <a href="#inicio"><span class="ico">🏠</span>Início</a>
   <div class="grp">Obstetrícia</div>
   <a href="#datacao"><span class="ico">📅</span>Idade gestacional</a>
-  <a href="#pct-peso-ca"><span class="ico">📊</span>Percentil Peso CA</a>
+  <a href="#pct-peso-ca"><span class="ico">📊</span>Percentil Peso e CA</a>
   <a href="#biometria"><span class="ico">📈</span>Biometria e peso fetal</a>
   <a href="#doppler"><span class="ico">🩺</span>Doppler e RCF</a>
   <a href="#au"><span class="ico">📏</span>Altura uterina</a>
@@ -382,7 +392,7 @@ table.gl tr.tot td{font-weight:700;border-top:2px solid var(--line)}
 
 <!-- ===================== PERCENTIL PESO CA ===================== -->
 <section class="page" id="pct-peso-ca">
-  <h1>Percentil Peso CA</h1>
+  <h1>Percentil Peso e CA</h1>
   <p class="lead">Percentil do peso fetal estimado e da circunferência abdominal (Hadlock).</p>
   <div class="cards">
     <div class="card wide" style="max-width:640px">
@@ -458,7 +468,8 @@ table.gl tr.tot td{font-weight:700;border-top:2px solid var(--line)}
     </div>
 
     <div class="card">
-      <h2>Estadiamento da RCF (Barcelona)</h2>
+      <h2 style="margin-bottom:2px">Estadiamento da RCF</h2>
+      <div class="note" style="margin:0 0 6px">baseado em Medicina Fetal Barcelona — adaptação institucional (ver rodapé)</div>
       <p class="sub">Usa a IG e os percentis do cartão ao lado.</p>
       <div class="row">
         <div class="f"><label>Peso fetal estimado</label><div class="unit"><input type="number" id="rc-pfe" inputmode="numeric"><span>g</span></div></div>
@@ -480,14 +491,13 @@ table.gl tr.tot td{font-weight:700;border-top:2px solid var(--line)}
     </div>
     <div class="card wide" id="inst-card">
       <h2>Classificação por instituição</h2>
-      <p class="sub">Usa a IG, os índices do Doppler, o PFE e os achados marcados acima, com as curvas e os critérios publicados por cada instituição.</p>
-      <div class="row">
-        <div class="f" style="max-width:200px"><label>CA (opcional)</label><div class="unit"><input type="number" id="in-ca" step="0.1" inputmode="decimal"><span>mm</span></div></div>
-        <div class="f" style="flex:0 1 auto"><label>Sexo fetal (Barcelona)</label><div class="seg" id="in-sex"><button data-v="" class="on">Não informado</button><button data-v="F">Feminino</button><button data-v="M">Masculino</button></div></div>
+      <p class="sub">Cada botão abre uma janela com os dados que a instituição usa para classificar, as curvas de referência e os critérios publicados.</p>
+      <div class="inst-btns">
+        <button class="btn ghost" type="button" data-inst="bcn">Barcelona (BCNatal)</button>
+        <button class="btn ghost" type="button" data-inst="fmf">FMF</button>
+        <button class="btn ghost" type="button" data-inst="smfm">SMFM/ACOG</button>
+        <button class="btn ghost" type="button" data-inst="isuog">ISUOG (Delphi)</button>
       </div>
-      <label class="opt" style="margin-bottom:10px"><input type="checkbox" id="in-cross"><span>Queda de mais de 2 quartis na curva de CA ou PFE em relação a exame anterior (critério Delphi/ISUOG)</span></label>
-      <div class="tabs" id="in-tabs"><button data-v="bcn">Barcelona (BCNatal)</button><button data-v="fmf">FMF</button><button data-v="smfm">SMFM/ACOG</button><button data-v="isuog">ISUOG (Delphi)</button></div>
-      <div class="res" id="in-res"></div>
     </div>
   </div>
 </section>
@@ -571,7 +581,7 @@ table.gl tr.tot td{font-weight:700;border-top:2px solid var(--line)}
       </div>
       <div class="res" id="gw-res"></div>
       <div id="gw-chart" style="margin-top:10px"></div>
-      <div class="note">Curvas de Kac et al. 2021 (tabelas semanais de percentis, 10–40 semanas). Faixa colorida: ganho recomendado para a categoria de IMC, como na Caderneta da Gestante. Linha cheia: P50; tracejadas: P10 e P90. Ponto: ganho atual.</div>
+      <div class="note">Curvas de Kac et al. 2021 (percentis do ganho de peso de gestantes brasileiras saudáveis, 10–40 semanas). <b>Faixa colorida:</b> ganho recomendado pelo MS para a categoria de IMC (Caderneta da Gestante). Linha cheia: mediana (P50); tracejadas: P10 e P90. Ponto vermelho: ganho atual.</div>
     </div>
   </div>
 </section>
@@ -699,7 +709,10 @@ table.gl tr.tot td{font-weight:700;border-top:2px solid var(--line)}
       <p style="font-size:14px"><b>No iPhone/iPad:</b> ao abrir o painel de voz, o teclado aparece — toque no 🎤 do próprio teclado (ditado do iPhone), fale e toque em Aplicar. Não há pedido de permissão. Se o 🎤 não aparecer no teclado, ative o ditado em Ajustes → Geral → Teclado → Ditado. <b>No computador e no Android (Chrome/Edge):</b> na primeira vez, escolha “Permitir” (e não “Somente desta vez”) — a permissão fica salva para o site.</p>
       <p style="font-size:14px">Nas telas de Idade gestacional, Biometria, Doppler e RCF, Altura uterina, Glicemias e IMC, toque no microfone verde no canto da tela e fale os dados (ex.: “DUM 10 de maio, ultrassom de 3 de julho com 8 semanas e 2 dias”). O app mostra o que entendeu, preenche os campos e calcula. Funciona no Chrome, Edge e Safari; o reconhecimento é feito pelo navegador (Google/Apple) e o app não grava o áudio. Não diga o nome da paciente. Sem microfone no computador, digite ou cole a frase no mesmo painel.</p>
       <h2 style="margin-top:16px">Instalar no aparelho</h2>
-      <p style="font-size:14px"><b>Computador (Chrome ou Edge):</b> clique no ícone de instalar na barra de endereço (ou menu ⋮ → “Instalar App RGO HJ”). <b>iPhone:</b> Safari → Compartilhar → “Adicionar à Tela de Início”. <b>Android:</b> Chrome → menu ⋮ → “Instalar app”. Depois de aberto uma vez, funciona sem internet.</p>
+      <p style="font-size:14px;margin:6px 0"><b>Computador (Chrome ou Edge):</b> clique no ícone de instalar na barra de endereço (ou menu ⋮ → “Instalar App RGO HJ”).</p>
+      <p style="font-size:14px;margin:6px 0"><b>iPhone:</b> abra no Safari → botão Compartilhar → “Adicionar à Tela de Início”.</p>
+      <p style="font-size:14px;margin:6px 0"><b>Android:</b> abra no Chrome → menu ⋮ → “Instalar app” (ou “Adicionar à tela inicial”).</p>
+      <p style="font-size:14px;margin:6px 0">Depois de aberto uma vez, funciona sem internet.</p>
     </div>
   </div>
 </section>
@@ -718,6 +731,15 @@ table.gl tr.tot td{font-weight:700;border-top:2px solid var(--line)}
   <textarea id="vz-txt" placeholder="O que você falar aparece aqui — ou digite / cole a frase"></textarea>
   <div class="vz-row"><button class="btn" id="vz-go" type="button" style="padding:12px 26px;font-size:16px">Aplicar</button><span class="note" style="margin:0">Não diga o nome da paciente.</span></div>
   <div id="vz-out"></div>
+</div>
+<div class="modal" id="inst-modal" role="dialog" aria-modal="true" aria-labelledby="im-title">
+  <div class="modal-box">
+    <div class="modal-head"><h2 id="im-title"></h2><button class="vz-close" type="button" id="im-close" aria-label="Fechar">×</button></div>
+    <div id="im-intro" class="note" style="margin:0 0 10px"></div>
+    <div id="im-fields"></div>
+    <div class="res" id="in-res"></div>
+    <div id="im-refs" class="ref"></div>
+  </div>
 </div>
 <div id="print-area"></div>
 <div class="toast" id="toast"></div>

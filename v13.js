@@ -19,6 +19,7 @@ const BIB = {
   fescina:"Fescina RH, Quevedo C, Martell M, Nieto F, Schwarcz R. [Uterine height as a method of predicting fetal growth]. Bol Oficina Sanit Panam. 1984;96(5):377-86. PMID: 6233999.",
   ig21sfh:"Papageorghiou AT, Ohuma EO, Gravett MG, Hirst J, da Silveira MF, Lambert A, et al. International standards for symphysis-fundal height based on serial measurements from the Fetal Growth Longitudinal Study of the INTERGROWTH-21st Project: prospective cohort study in eight countries. BMJ. 2016;355:i5662. doi: 10.1136/bmj.i5662. PMID: 27821614.",
   kac:"Kac G, Carilho TRB, Rasmussen KM, Reichenheim ME, Farias DR, Hutcheon JA; Brazilian Maternal and Child Nutrition Consortium. Gestational weight gain charts: results from the Brazilian Maternal and Child Nutrition Consortium. Am J Clin Nutr. 2021;113(5):1351-1360. doi: 10.1093/ajcn/nqaa402. PMID: 33740055. PMCID: PMC8106749.",
+  carrilho23:"Carrilho TRB, Hutcheon JA, Rasmussen KM, Reichenheim ME, Farias DR, Freitas-Costa NC, Kac G; Brazilian Maternal and Child Nutrition Consortium. Gestational weight gain according to the Brazilian charts and its association with maternal and infant adverse outcomes. Am J Clin Nutr. 2023;117(2):414-425. doi: 10.1016/j.ajcnut.2022.11.021. PMID: 36811564.",
   caderneta:"Brasil. Ministério da Saúde. Caderneta da Gestante — gráficos de acompanhamento do ganho de peso gestacional segundo o IMC pré-gestacional. Brasília: Ministério da Saúde; 2022.",
   sbd2026:"Zajdenverg L, et al. Diagnóstico e tratamento do diabetes na gestação. Diretriz Oficial da Sociedade Brasileira de Diabetes – Edição 2026. doi: 10.29327/5937145.2026-1.",
   bishop:"Bishop EH. Pelvic scoring for elective induction. Obstet Gynecol. 1964;24:266-8. PMID: 14199536.",
@@ -47,7 +48,7 @@ const PAGE_BIB = {
     ['Classificação por instituição — SMFM/ACOG',['smfm52','hadlock91','hadlock84']],['Classificação por instituição — ISUOG (Delphi)',['isuog20','gordijn16']]],
   au:[['Curva CLAP / Ministério da Saúde',['fescina']],['INTERGROWTH-21st',['ig21sfh']]],
   glicemias:[['Metas glicêmicas na gestação',['sbd2026']]],
-  imc:[['Classificação do IMC e ganho de peso gestacional',['kac','caderneta']]],
+  imc:[['Curvas de ganho de peso gestacional',['kac']],['Faixas de ganho recomendado',['carrilho23','caderneta']]],
   bishop:[['Índice de Bishop',['bishop']]],
   puqe:[['PUQE-24 (pontos de corte: ≤ 6 leve, 7–12 moderada, ≥ 13 grave)',['koren','ebrahimi','rcog69']]],
   edimburgo:[['EPDS',['cox','santos']]],
@@ -318,7 +319,8 @@ function calcGW(){
   let cl,cls; if(gn<lo){cl='Ganho insuficiente (abaixo da faixa recomendada)';cls='warn';} else if(gn>hi){cl='Ganho excessivo (acima da faixa recomendada)';cls='warn';} else {cl='Ganho adequado (dentro da faixa recomendada)';cls='ok';}
   const fx=(x)=>(x>=0?'+':'')+f1(x);
   let html=`<div class="big">Ganho ${fx(gn)} kg · ${pctLabel(pc)}</div><div style="margin:6px 0"><span class="tag ${cls}">${cl}</span></div>
-    <dl class="kv"><dt>IMC pré-gestacional</dt><dd>${cat}</dd><dt>Faixa recomendada (P${pl}–P${ph})</dt><dd>${fx(lo)} a ${fx(hi)} kg com ${ga(gd).short}</dd><dt>Mediana (P50)</dt><dd>${fx(kacQ(cat,gc,50))} kg</dd><dt>Até 40 semanas</dt><dd>${GW_BAND[cat].tot} kg</dd></dl>`;
+    <dl class="kv"><dt>IMC pré-gestacional</dt><dd>${cat}</dd><dt>Ganho recomendado até agora</dt><dd>${fx(lo)} a ${fx(hi)} kg (com ${ga(gd).short})</dd><dt>Ganho recomendado até 40 sem</dt><dd>${GW_BAND[cat].tot} kg</dd><dt>Mediana da curva (P50)</dt><dd>${fx(kacQ(cat,gc,50))} kg</dd></dl>
+    <div class="note">A faixa recomendada é o ganho associado ao menor risco de PIG, GIG e prematuridade (Carrilho 2023), adotado pelo Ministério da Saúde. Para ${cat.toLowerCase()}, ela corresponde aos percentis P${pl} a P${ph} da curva — por isso não é centrada na mediana.</div>`;
   if(g>40) html+=`<div class="note">Acima de 40 semanas: comparado com a curva de 40 semanas.</div>`;
   showRes('gw-res',html,`Ganho de peso gestacional: ${fx(gn)} kg com ${ga(gd).short} (${pctLabel(pc)}; peso pré ${f1(p)} kg → atual ${f1(pa)} kg; IMC pré: ${cat}) — ${cl.toLowerCase()}; faixa recomendada ${fx(lo)} a ${fx(hi)} kg (Kac 2021/MS).`);
 }
@@ -341,7 +343,7 @@ function drawGW(cat, gd, gn){
   s+=`<polyline points="${pts(P10)}" fill="none" stroke="#7A8C82" stroke-dasharray="4 3"/><polyline points="${pts(P90)}" fill="none" stroke="#7A8C82" stroke-dasharray="4 3"/><polyline points="${pts(P50)}" fill="none" stroke="#33423A" stroke-width="1.5"/>`;
   const lab=(arr,t)=>`<text x="${X(40)+3}" y="${Y(arr[arr.length-1])+3}" fill="#33423A" font-size="9.5">${t}</text>`;
   s+=lab(P90,'P90')+lab(P50,'P50')+lab(P10,'P10');
-  s+=`<text x="${X(10.5)}" y="${T+12}" fill="#33423A" font-size="11" font-weight="600">${cat} · faixa P${pl}–P${ph}</text>`;
+  s+=`<text x="${X(10.5)}" y="${T+12}" fill="#33423A" font-size="11" font-weight="600">${cat} · faixa colorida = ganho recomendado</text>`;
   if(gd!==null&&!isNaN(gd)&&gn!==null){ const g=Math.min(40,gd/7); if(g>=10) s+=`<circle cx="${X(g)}" cy="${Y(gn)}" r="5.5" fill="#B42318" stroke="#fff" stroke-width="2"/>`; }
   el.innerHTML=s+`</svg>`;
 }
@@ -420,9 +422,11 @@ function bcnEFWP(gd,v,sex){ const g=gd/7, T=3269.47+(sex==='M'?51.79:sex==='F'?-
   return {p:zP((v-m)/(0.11*m)), tx:`Figueras/Gardosi: p10 ${f0(m*(1-1.2816*0.11))} g · p50 ${f0(m)} g (${sex==='M'?'masculino':sex==='F'?'feminino':'sexo não informado'})`}; }
 
 function instData(){
-  const gd=gaDaysFrom('dp-s','dp-d'); let utm=num('dp-utm'); const utd=num('dp-utd'), ute=num('dp-ute'); if(utd!==null&&ute!==null) utm=(utd+ute)/2;
-  return {gd, ua:num('dp-ua'), mca:num('dp-mca'), utm, pfe:num('rc-pfe'), ca:num('in-ca'), aedv:chk('rc-aedv'), redv:chk('rc-redv'), dvpi:chk('rc-dvpi'), dva:chk('rc-dva'), ctg:chk('rc-ctg'), pe:chk('rc-pe'), cross:chk('in-cross')};
+  const gd=gaDaysFrom('m-s','m-d'), v=id=>$(id)?num(id):null, c=id=>!!($(id)&&$(id).checked);
+  let utm=v('m-utm'); const utd=v('m-utd'), ute=v('m-ute'); if(utd!==null&&ute!==null) utm=(utd+ute)/2;
+  return {gd, ua:v('m-ua'), mca:v('m-mca'), utm, pfe:v('m-pfe'), ca:v('m-ca'), dvv:v('m-dv'), aedv:c('m-aedv'), redv:c('m-redv'), dvpi:false, dva:c('m-dva'), ctg:c('m-ctg'), pe:c('m-pe'), cross:c('m-cross')};
 }
+function bcnDV(gd,v){ const g=gd/7, m=0.903-0.0116*g, sd=0.1483; return {p:zP((v-m)/sd), tx:`BCNatal: média ${f2(m)}, p95 ${f2(m+1.6449*sd)}`}; }
 function delphi(g, efwP, acP, uaHi, cprLo, utaHi, absent, cross){
   const minP=Math.min(efwP==null?101:efwP, acP==null?101:acP), crit=[];
   if(g<32){
@@ -440,8 +444,8 @@ function delphi(g, efwP, acP, uaHi, cprLo, utaHi, absent, cross){
 function calcInst(){
   const t=INST.tab; if(!t) return showRes('in-res');
   const d=instData();
-  if(d.gd===null||isNaN(d.gd)) return showRes('in-res',`<div class="note" style="margin:0">Informe a IG no cartão do Doppler.</div>`);
-  if([d.pfe,d.ca,d.ua,d.mca,d.utm].every(x=>x===null)) return showRes('in-res',`<div class="note" style="margin:0">Informe o PFE (cartão de RCF), a CA ou os índices do Doppler.</div>`);
+  if(d.gd===null||isNaN(d.gd)) return showRes('in-res',`<div class="note" style="margin:0">${d.gd===null?'Informe a IG.':'Dias devem estar entre 0 e 6.'}</div>`);
+  if([d.pfe,d.ca,d.ua,d.mca,d.utm].every(x=>x===null)) return showRes('in-res',`<div class="note" style="margin:0">Informe o PFE, a CA ou os índices do Doppler.</div>`);
   const g=d.gd/7, rows=[], cp=[], warn=[]; let efw=null, ac=null, ua=null, mca=null, cpr=null, uta=null;
   const row=(nome,val,r,unit='',flag='')=>{ rows.push(`<tr><td><b>${nome}</b></td><td>${val}${unit}</td><td>${pctLabel(r.p)}${flag?` <span class="tag bad">${flag}</span>`:''}</td><td class="note" style="font-size:12px">${r.tx}</td></tr>`); cp.push(`${nome} ${val}${unit} (${pctLabel(r.p)})`); };
   const absent=d.aedv||d.redv;
@@ -455,6 +459,7 @@ function calcInst(){
     if(d.mca!==null){ mca=bcnMCA(d.gd,d.mca); rowB('IP ACM',f2(d.mca),mca,'',mca.p<5?'< p5':''); }
     if(d.ua&&d.mca){ cpr=bcnCPR(d.gd,d.mca/d.ua); rowB('RCP',f2(d.mca/d.ua),cpr,'',cpr.p<5?'< p5':''); }
     if(d.utm!==null){ uta=bcnUtA(d.gd,d.utm); rowB('IP médio uterinas',f2(d.utm),uta,'',uta.p>95?'> p95':''); }
+    if(d.dvv!==null){ const dv=bcnDV(d.gd,d.dvv); d.dvpi=dv.p>95; rowB('IP ducto venoso',f2(d.dvv),dv,'',d.dvpi?'> p95':''); }
     if(!efw){ titulo= d.pfe!==null&&!INST.sex ? 'Informe o sexo fetal para o estadiamento de Barcelona' : 'Informe o PFE para o estadiamento de Barcelona'; }
     else {
       const lt10=efw.p<10, lt3=efw.p<3, uaA=ua&&ua.p>95, mcaA=mca&&mca.p<5, cprA=cpr&&cpr.p<5, utaA=uta&&uta.p>95;
@@ -516,13 +521,49 @@ function calcInst(){
   let html=`<div class="big">${titulo}</div><div style="margin:4px 0 8px"><span class="tag ${cls}">${nome} · ${ga(d.gd).short}</span></div>
     <table class="bio" style="margin-bottom:8px"><thead><tr><th>Parâmetro</th><th>Valor</th><th>Percentil</th><th>Referência</th></tr></thead><tbody>${rows.join('')}</tbody></table>${extra}`;
   warn.forEach(w=>html+=`<div class="note">• ${w}</div>`);
-  html+=`<div class="ref">Referências: ${bibk.map(k=>BIB[k].split('. ')[0]+' '+(BIB[k].match(/\b(19|20)\d{2}\b/)||[''])[0]).join(' · ')}</div>`;
+  $('im-refs').innerHTML=`<b>Referências</b><ol style="margin:4px 0 0;padding-left:18px">${bibk.map(k=>`<li>${bibItem(k)}</li>`).join('')}</ol>`;
   showRes('in-res',html,`${nome} — IG ${ga(d.gd).short}: ${cp.join('; ')}.`);
 }
+const INST_CFG={
+  bcn:{t:'Barcelona (BCNatal)', f:['ga','sex','pfe','ua','mca','ut','dv','flags'], fl:['aedv','redv','dva','ctg','pe'],
+    intro:'Protocolo “Defectos del crecimiento fetal” do BCNatal (atualização 2026). Percentis calculados com as fórmulas da calculadora oficial do BCNatal. <b>Usa:</b> IG, sexo fetal, PFE, IP da artéria umbilical, IP da ACM, RCP, IP médio das uterinas, IP do ducto venoso, onda a do ducto venoso e CTG. <b>Classifica:</b> PIG ou RCF estágios I a IV, com seguimento e momento do parto.'},
+  fmf:{t:'FMF', f:['ga','pfe','ca','ua','mca','ut','flags'], fl:['aedv','redv','cross'],
+    intro:'Fetal Medicine Foundation: curva de peso fetal (Nicolaides 2018) e Doppler fetal (Ciobanu 2019). A FMF não tem estadiamento próprio: a classificação segue o consenso Delphi (Gordijn 2016). <b>Usa:</b> IG, PFE, CA, IP AU, IP ACM, RCP, IP das uterinas, diástole zero/reversa e queda de percentis. <b>Classifica:</b> PIG, RCF precoce (< 32 sem) ou tardia (≥ 32 sem).'},
+  smfm:{t:'SMFM/ACOG', f:['ga','pfe','ca','ua','flags'], fl:['aedv','redv'],
+    intro:'SMFM Consult Series #52 (2020, reafirmado em 2024), adotado pelo ACOG. <b>Usa:</b> IG, PFE e CA (Hadlock) e o Doppler da artéria umbilical. <b>Classifica:</b> RCF se PFE ou CA < p10; grave se PFE < p3. A conduta e o momento do parto dependem do Doppler umbilical.'},
+  isuog:{t:'ISUOG (Delphi)', f:['ga','pfe','ca','ua','mca','ut','flags'], fl:['aedv','redv','cross'],
+    intro:'Diretriz ISUOG 2020, que adota a definição do consenso Delphi (Gordijn 2016). <b>Usa:</b> IG, PFE, CA, IP AU, IP ACM, RCP, IP das uterinas, diástole zero/reversa e queda de percentis. <b>Classifica:</b> PIG, RCF precoce (< 32 sem) ou tardia (≥ 32 sem).'}
+};
+const IM_FLAG={aedv:'Diástole zero na artéria umbilical', redv:'Diástole reversa na artéria umbilical', dva:'Ducto venoso com onda a ausente/reversa ou pulsação venosa umbilical', ctg:'CTG alterada (VCT reduzida ou desacelerações espontâneas)', pe:'Pré-eclâmpsia grave', cross:'Queda de mais de 2 quartis na curva de CA ou PFE em relação a exame anterior'};
+function imNum(id,lab,unit,step='0.01'){ return `<div class="f"><label>${lab}</label>${unit?`<div class="unit"><input type="number" id="${id}" step="${step}" inputmode="decimal"><span>${unit}</span></div>`:`<input type="number" id="${id}" step="${step}" inputmode="decimal">`}</div>`; }
+function openInst(t){
+  const c=INST_CFG[t]; INST.tab=t; INST.sex='';
+  $('im-title').textContent='Classificação — '+c.t; $('im-intro').innerHTML=c.intro; $('im-refs').innerHTML=''; showRes('in-res');
+  let h='';
+  c.f.forEach(k=>{
+    if(k==='ga') h+=`<div class="im-sec">Idade gestacional</div><div class="row"><div class="f sm"><label>semanas</label><input type="number" id="m-s" inputmode="numeric"></div><div class="f sm"><label>dias</label><input type="number" id="m-d" inputmode="numeric"></div></div>`;
+    if(k==='sex') h+=`<div class="row"><div class="f" style="flex:0 1 auto"><label>Sexo fetal</label><div class="seg" id="m-sex"><button data-v="F">Feminino</button><button data-v="M">Masculino</button></div></div></div>`;
+    if(k==='pfe') h+=`<div class="im-sec">Biometria</div><div class="row">${imNum('m-pfe','Peso fetal estimado','g','1')}${c.f.includes('ca')?imNum('m-ca','Circunferência abdominal','mm','0.1'):''}</div>`;
+    if(k==='ua') h+=`<div class="im-sec">Doppler</div><div class="row">${imNum('m-ua','IP artéria umbilical')}${c.f.includes('mca')?imNum('m-mca','IP artéria cerebral média'):''}</div>`;
+    if(k==='ut') h+=`<div class="row">${imNum('m-utd','IP uterina direita')}${imNum('m-ute','IP uterina esquerda')}${imNum('m-utm','ou IP médio')}</div>`;
+    if(k==='dv') h+=`<div class="row">${imNum('m-dv','IP ducto venoso (opcional)')}</div>`;
+    if(k==='flags') h+=`<div class="im-sec">Achados</div><div class="opts">${c.fl.map(f=>`<label class="opt"><input type="checkbox" id="m-${f}"><span>${IM_FLAG[f]}</span></label>`).join('')}</div>`;
+  });
+  $('im-fields').innerHTML=h;
+  // pré-preenche com o que já está na tela
+  const cp=(a,b)=>{ if($(b)&&$(a)&&$(a).value!=='') $(b).value=$(a).value; };
+  cp('dp-s','m-s'); cp('dp-d','m-d'); cp('rc-pfe','m-pfe'); cp('dp-ua','m-ua'); cp('dp-mca','m-mca'); cp('dp-utd','m-utd'); cp('dp-ute','m-ute'); cp('dp-utm','m-utm');
+  ['aedv','redv','dva','ctg','pe'].forEach(f=>{ if($('m-'+f)&&$('rc-'+f).checked){ $('m-'+f).checked=true; $('m-'+f).closest('.opt').classList.add('sel'); } });
+  $('im-fields').querySelectorAll('input').forEach(el=>{ el.addEventListener('input',calcInst); el.addEventListener('change',e=>{ if(el.type==='checkbox') el.closest('.opt').classList.toggle('sel',el.checked); calcInst(); }); });
+  if($('m-sex')) segmented('m-sex',v=>{ INST.sex=v; calcInst(); });
+  $('inst-modal').classList.add('open'); document.body.classList.add('modal-open');
+  calcInst();
+}
+function closeInst(){ $('inst-modal').classList.remove('open'); document.body.classList.remove('modal-open'); }
 document.addEventListener('DOMContentLoaded',()=>{
-  $('in-tabs').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; INST.tab=b.dataset.v; $('in-tabs').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b)); calcInst(); });
-  segmented('in-sex',v=>{ INST.sex=v; calcInst(); });
-  on(['in-ca','dp-s','dp-d','dp-ua','dp-mca','dp-utd','dp-ute','dp-utm','rc-pfe'],calcInst);
-  ['in-cross','rc-aedv','rc-redv','rc-dvpi','rc-dva','rc-ctg','rc-pe'].forEach(i=>$(i).addEventListener('change',calcInst));
-  $('in-cross').addEventListener('change',e=>e.target.closest('.opt').classList.toggle('sel',e.target.checked));
+  document.querySelectorAll('[data-inst]').forEach(b=>b.addEventListener('click',()=>openInst(b.dataset.inst)));
+  $('im-close').onclick=closeInst;
+  $('inst-modal').addEventListener('click',e=>{ if(e.target.id==='inst-modal') closeInst(); });
+  document.addEventListener('keydown',e=>{ if(e.key==='Escape') closeInst(); });
+  window.addEventListener('hashchange',closeInst);
 });
