@@ -42,8 +42,8 @@
       const rows=b.rows.map(r=>{
         const allH=r.every(c=>c.h||!c.t);
         const cls=allH?'hr':((k++)%2?'z':'');
-        return `<tr${cls?` class="${cls}"`:''}>`+r.map(c=>{
-          const tag=c.h?'th':'td', a=(c.c?` colspan="${c.c}"`:'')+(c.r?` rowspan="${c.r}"`:'')+(c.t.length>26?(c.c>1?' class="ww"':' class="w"'):'');
+        return `<tr${cls?` class="${cls}"`:''}>`+r.map((c,j)=>{
+          const tag=c.h?'th':'td', a=(c.c?` colspan="${c.c}"`:'')+(c.r?` rowspan="${c.r}"`:'')+((c.t.length>26||(j===0&&c.t.length>18&&!(c.c>1)))?(c.c>1?' class="ww"':' class="w"'):'');
           const tx=esc(c.t).replace(/\n/g,'<br>');
           return `<${tag}${a}>${c.c>1&&c.t.length>26?`<div style="width:0;min-width:100%">${tx}</div>`:tx}</${tag}>`;
         }).join('')+'</tr>';
