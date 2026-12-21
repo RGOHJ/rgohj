@@ -38,9 +38,11 @@
     const irmas=TABELAS.filter(x=>x.g===t.g), i=irmas.indexOf(t);
     const prev=irmas[i-1], next=irmas[i+1];
     const blocks=t.blocks.map(b=>{
+      let k=0;
       const rows=b.rows.map(r=>{
         const allH=r.every(c=>c.h||!c.t);
-        return `<tr${allH?' class="hr"':''}>`+r.map(c=>{
+        const cls=allH?'hr':((k++)%2?'z':'');
+        return `<tr${cls?` class="${cls}"`:''}>`+r.map(c=>{
           const tag=c.h?'th':'td', a=(c.c?` colspan="${c.c}"`:'')+(c.r?` rowspan="${c.r}"`:'');
           return `<${tag}${a}>${esc(c.t).replace(/\n/g,'<br>')}</${tag}>`;
         }).join('')+'</tr>';
