@@ -5,10 +5,11 @@
 "use strict";
 
 Object.assign(BIB, {
-  febr56:"Federação Brasileira das Associações de Ginecologia e Obstetrícia (FEBRASGO). Comissão Nacional Especializada em Tromboembolismo Venoso e Hemorragia na Mulher. Prevenção do tromboembolismo na gestante hospitalizada e no puerpério. 3ª ed. São Paulo: FEBRASGO; 2026 (versão de 13/05/2026). (Protocolo FEBRASGO de Obstetrícia, n. 56). Disponível em: https://www.febrasgo.org.br/wp-content/uploads/2026/05/O-Prevencao-do-tromboembolismo-na-gestante-hospitalizada-e-no-puerperio-2026-05-13_edicao-3.pdf",
+  febr56:"Federação Brasileira das Associações de Ginecologia e Obstetrícia (FEBRASGO). Comissão Nacional Especializada em Tromboembolismo Venoso e Hemorragia na Mulher. Prevenção do tromboembolismo na gestante hospitalizada e no puerpério. 3ª ed. São Paulo: FEBRASGO; 2025. ISBN 978-65-87832-47-0. (Protocolo FEBRASGO de Obstetrícia, n. 56). Disponível em: https://www.febrasgo.org.br/wp-content/uploads/2026/05/O-Prevencao-do-tromboembolismo-na-gestante-hospitalizada-e-no-puerperio-2026-05-13_edicao-3.pdf",
   febrcalc:"Federação Brasileira das Associações de Ginecologia e Obstetrícia (FEBRASGO). Calculadora CNE TEV: escore de risco para tromboembolismo venoso em gestantes e puérperas. São Paulo: FEBRASGO; 2026 [acesso em 20/12/2026]. Disponível em: https://www.febrasgo.org.br/calculadora-tev/",
   lei15448:"Brasil. Lei nº 15.448, de 30 de junho de 2026. Altera a Lei nº 12.629, de 11 de maio de 2012, para dispor sobre a estrutura de ações preventivas do tromboembolismo venoso nos hospitais e unidades de saúde com internação. Diário Oficial da União. 1º jul 2026. Disponível em: https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2026/lei/l15448.htm",
   debarros23:"de Barros VIPVL, Igai AMK, Baptista FS, Bortolotto MRFL, Peres SV, Francisco RPV. Venous thromboembolism risk score during hospitalization in pregnancy: results of 10694 prospective evaluations in a clinical trial. Clinics (Sao Paulo). 2023;78:100230. doi: 10.1016/j.clinsp.2023.100230. PMID: 37307627. PMCID: PMC10276210.",
+  febr56_18:"Oliveira ALML, et al. Prevenção do tromboembolismo na gestante hospitalizada e no puerpério. São Paulo: FEBRASGO; 2018. (Protocolo FEBRASGO de Obstetrícia, n. 56). 1ª ed.",
   hase18:"Hase EA, Barros VIPVL, Igai AMK, Francisco RPV, Zugaib M. Risk assessment of venous thromboembolism and thromboprophylaxis in pregnant women hospitalized with cancer: Preliminary results from a risk score. Clinics (Sao Paulo). 2018;73:e368. doi: 10.6061/clinics/2018/e368. PMID: 30365820. PMCID: PMC6172981.",
   oliveira16:"Oliveira ALML, Marques MA. Profilaxia de tromboembolismo venoso na gestação. J Vasc Bras. 2016;15(4):293-301. doi: 10.1590/1677-5449.006616. PMID: 29930607. PMCID: PMC5829728.",
   rcog37a:"Royal College of Obstetricians and Gynaecologists. Reducing the Risk of Venous Thromboembolism during Pregnancy and the Puerperium. Green-top Guideline No. 37a. London: RCOG; 2015 (amended 2023). Disponível em: https://www.rcog.org.uk/media/m4mbpjwi/gtg-no37a-2015_amended-2023.pdf",
@@ -20,7 +21,7 @@ Object.assign(BIB, {
   li23:"Li H, Wan S, Pei J, Zhang L, Peng J, Che R. Use of the RCOG risk assessment model and biomarkers to evaluate the risk of postpartum venous thromboembolism. Thromb J. 2023;21(1):66. doi: 10.1186/s12959-023-00510-6. PMID: 37308997."
 });
 PAGE_BIB.tev = [
-  ['Escore, contraindicações, doses e conduta (base do cálculo)',['febr56','febrcalc']],
+  ['Escore, contraindicações, doses e conduta (base do cálculo)',['febr56','febr56_18','febrcalc']],
   ['Obrigatoriedade da avaliação de risco de TEV na internação',['lei15448']],
   ['Origem do escore: HC-FMUSP',['debarros23','hase18']],
   ['Origem: RCOG e revisão brasileira',['rcog37a','oliveira16']],
