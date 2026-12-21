@@ -403,13 +403,15 @@ function printSheet(kind){ applySheet(kind); setTimeout(()=>window.print(),50); 
 
 /* ---------- roteamento ---------- */
 function route(){
-  const id=(location.hash||'#inicio').slice(1);
+  let id=(location.hash||'#inicio').slice(1);
+  if(id.startsWith('tabelas/')) id='tabelas';
   const page=$(id)&&$(id).classList.contains('page')?id:'inicio';
   document.querySelectorAll('section.page').forEach(s=>s.classList.toggle('active',s.id===page));
   const navp = page==='outros-ig' ? 'datacao' : page;
   document.querySelectorAll('nav.side a').forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#'+navp));
   document.body.classList.remove('navopen');
   window.scrollTo(0,0);
+  if(page==='tabelas' && window.tabelasRoute) window.tabelasRoute(location.hash);
 }
 
 /* ---------- inicialização ---------- */

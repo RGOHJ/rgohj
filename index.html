@@ -258,6 +258,46 @@ table.gl tr.tot td{font-weight:700;border-top:2px solid var(--line)}
 .sheet th{background:#E3EEE7;font-size:8.5pt}
 .sheet td{height:6.6mm}
 .sheet .foot{font-size:8.5pt;margin-top:6px}
+/* ---------- tabelas de medidas ---------- */
+main{min-width:0}
+#tabelas,#tb-det,.tb-card{min-width:0;max-width:100%}
+.tb-wrap{max-width:100%}
+.tb-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.tb-chips button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 11px;font-size:13px;cursor:pointer;color:var(--ink)}
+.tb-chips button::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--gc,var(--g700));margin-right:6px;vertical-align:1px}
+.tb-chips button.on{background:var(--g800);color:#fff;border-color:var(--g800)}
+.tb-gh{font-family:var(--head);font-size:17px;margin:22px 0 10px;padding-left:10px;border-left:5px solid var(--gc)}
+.tb-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.tb-item{display:flex;flex-direction:column;gap:2px;background:#fff;border:1px solid var(--line);border-left:4px solid var(--gc);border-radius:12px;padding:10px 12px;text-decoration:none;color:var(--ink);box-shadow:var(--shadow)}
+.tb-item:hover{background:var(--g50)}
+.tb-item b{font-size:15px}
+.tb-item span{font-size:13px;color:var(--ink)}
+.tb-item small{font-size:12px;color:var(--muted)}
+.tb-top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.tb-nav{display:flex;gap:6px;flex-wrap:wrap}
+.tb-nav a{max-width:46vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tb-card{border-top:5px solid var(--gc)}
+.tb-head{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.tb-chip{font-size:12px;font-weight:700;color:#fff;background:var(--gc);border-radius:999px;padding:3px 10px}
+.tag.calc{background:#E5EEF9;color:#1D4E89}.tag.gray{background:#EEE;color:#555}
+.tb-title{font-family:var(--head);margin:10px 0 4px;font-size:22px}
+.tb-find{display:flex;align-items:center;gap:8px;margin:6px 0 10px;flex-wrap:wrap}
+.tb-find label{font-size:13px;color:var(--muted)}
+.tb-find input{max-width:260px}
+.tb-bt{font-weight:600;margin:14px 0 6px;color:var(--g900)}
+.tb-wrap{overflow:auto;max-height:72vh;border:1px solid var(--line);border-radius:10px;-webkit-overflow-scrolling:touch}
+table.tb-t{border-collapse:separate;border-spacing:0;font-size:13.5px;min-width:100%;font-variant-numeric:tabular-nums}
+table.tb-t th,table.tb-t td{padding:5px 9px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);text-align:center;white-space:nowrap}
+table.tb-t td{background:#fff}
+table.tb-t tr:nth-child(even) td{background:#F7FAF8}
+table.tb-t th{background:var(--g800);color:#fff;font-weight:600;position:sticky;top:0;z-index:2}
+table.tb-t td:first-child{position:sticky;left:0;z-index:1;font-weight:600;background:#EEF4F0;border-right:2px solid var(--line)}
+table.tb-t td[rowspan]{white-space:normal;min-width:110px}
+table.tb-t td:not(:first-child){white-space:nowrap}
+table.tb-t tr.hl td{background:#FFF1B8 !important}
+.tb-notes{margin-top:14px;font-size:13px;color:#33413A;overflow-wrap:anywhere}
+.tb-notes p{margin:0 0 10px;padding:10px 12px;background:var(--g50);border-radius:10px;border:1px solid var(--line)}
+@media (max-width:520px){ .tb-chips{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px} .tb-chips button{flex:0 0 auto} table.tb-t{font-size:12.5px} table.tb-t th,table.tb-t td{padding:4px 7px} .tb-wrap{max-height:68vh} .tb-title{font-size:19px} }
 </style>
 </head>
 <body>
@@ -302,6 +342,7 @@ table.gl tr.tot td{font-weight:700;border-top:2px solid var(--line)}
   <a href="#edimburgo"><span class="ico">💬</span>Edimburgo (EPDS)</a>
   <a href="#tev"><span class="ico">🦵</span>Risco de TEV</a>
   <div class="grp">Consulta</div>
+  <a href="#tabelas"><span class="ico">📐</span>Tabelas de medidas</a>
   <a href="#cid"><span class="ico">🔎</span>CID-10</a>
   <a href="#impressos"><span class="ico">🖨️</span>Impressos</a>
   <a href="#biblioteca"><span class="ico">📚</span>Biblioteca</a>
@@ -330,6 +371,7 @@ table.gl tr.tot td{font-weight:700;border-top:2px solid var(--line)}
     <a class="tile" href="#puqe"><span class="i">🤢</span><b>PUQE</b><span>Náuseas e vômitos</span></a>
     <a class="tile" href="#edimburgo"><span class="i">💬</span><b>Edimburgo</b><span>Depressão perinatal</span></a>
     <a class="tile" href="#tev"><span class="i">🦵</span><b>Risco de TEV</b><span>Escore FEBRASGO nº 56</span></a>
+    <a class="tile" href="#tabelas"><span class="i">📐</span><b>Tabelas de medidas</b><span>110 tabelas de referência com bibliografia</span></a>
     <a class="tile" href="#cid"><span class="i">🔎</span><b>CID-10</b><span>Obstetrícia e Ginecologia</span></a>
     <a class="tile" href="#impressos"><span class="i">🖨️</span><b>Impressos</b><span>Controle de PA e HGT</span></a>
     <a class="tile" href="#biblioteca"><span class="i">📚</span><b>Biblioteca</b><span>Manual de Alto Risco (MS)</span></a>
@@ -624,6 +666,21 @@ table.gl tr.tot td{font-weight:700;border-top:2px solid var(--line)}
   </div>
 </section>
 
+<!-- ===================== TABELAS DE MEDIDAS ===================== -->
+<section class="page" id="tabelas">
+  <div id="tb-lista">
+    <h1>Tabelas de medidas</h1>
+    <p class="lead">Tabelas de referência de medidas fetais, cada uma com a bibliografia do artigo original. Fonte: <span id="tb-ver"></span>.</p>
+    <div class="card" style="margin-bottom:16px">
+      <div class="f"><input type="search" id="tb-q" placeholder="Buscar tabela, medida ou autor (ex.: vérmis, Hadlock, ducto venoso)"></div>
+      <div class="tb-chips" id="tb-chips"></div>
+      <div class="note" id="tb-count" style="margin-top:6px"></div>
+    </div>
+    <div id="tb-list"></div>
+  </div>
+  <div id="tb-det" style="display:none"></div>
+</section>
+
 <!-- ===================== CID ===================== -->
 <section class="page" id="cid">
   <h1>CID-10</h1>
@@ -709,7 +766,7 @@ table.gl tr.tot td{font-weight:700;border-top:2px solid var(--line)}
 <!-- ===================== SOBRE ===================== -->
 <section class="page" id="sobre">
   <h1>Sobre e referências</h1>
-  <p class="lead">App RGO HJ · versão 1.5 · dezembro de 2026.</p>
+  <p class="lead">App RGO HJ · versão 1.6 · dezembro de 2026.</p>
   <div class="cards">
     <div class="card wide">
       <h2>Aviso</h2>
@@ -759,6 +816,8 @@ table.gl tr.tot td{font-weight:700;border-top:2px solid var(--line)}
 <script src="app.js"></script>
 <script src="v13.js"></script>
 <script src="tev.js"></script>
+<script src="tabelas-data.js"></script>
+<script src="tabelas.js"></script>
 <script src="voice.js"></script>
 </body>
 </html>
