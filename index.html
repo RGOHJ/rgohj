@@ -303,6 +303,16 @@ table.tb-t tr.hl td{background:#FFF1B8 !important}
 .tb-notes{margin-top:14px;font-size:13px;color:#33413A;overflow-wrap:anywhere}
 .tb-notes p{margin:0 0 10px;padding:10px 12px;background:var(--g50);border-radius:10px;border:1px solid var(--line)}
 @media (max-width:520px){ .tb-chips{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px} .tb-chips button{flex:0 0 auto} table.tb-t{font-size:12.5px} table.tb-t th,table.tb-t td{padding:4px 7px} .tb-wrap{max-height:68vh} .tb-title{font-size:19px} }
+
+/* avaliação de residentes */
+.av-ico{margin-right:8px}
+.av-btns{display:flex;flex-wrap:wrap;gap:8px}
+.av-btns .btn{font-size:14px;padding:9px 13px;text-align:left}
+.av-off{opacity:.45;cursor:not-allowed;pointer-events:none}
+.av-h2{margin:26px 0 12px;font-size:19px;color:var(--g800)}
+.av-aviso{margin:0 0 14px}
+.av-lista{margin:0;padding-left:20px;line-height:1.55}
+.av-lista li{margin-bottom:6px}
 </style>
 </head>
 <body>
@@ -346,6 +356,9 @@ table.tb-t tr.hl td{background:#FFF1B8 !important}
   <a href="#puqe"><span class="ico">🤢</span>PUQE (náuseas e vômitos)</a>
   <a href="#edimburgo"><span class="ico">💬</span>Edimburgo (EPDS)</a>
   <a href="#tev"><span class="ico">🦵</span>Risco de TEV</a>
+  <div class="grp">Residência</div>
+  <a href="#preceptor"><span class="ico">🧑‍⚕️</span>Preceptor</a>
+  <a href="#residente"><span class="ico">🎓</span>Residente</a>
   <div class="grp">Consulta</div>
   <a href="#tabelas"><span class="ico">📐</span>Tabelas de medidas</a>
   <a href="#cid"><span class="ico">🔎</span>CID-10</a>
@@ -377,11 +390,13 @@ table.tb-t tr.hl td{background:#FFF1B8 !important}
     <a class="tile" href="#edimburgo"><span class="i">💬</span><b>Edimburgo</b><span>Depressão perinatal</span></a>
     <a class="tile" href="#tev"><span class="i">🦵</span><b>Risco de TEV</b><span>Escore FEBRASGO nº 56</span></a>
     <a class="tile" href="#tabelas"><span class="i">📐</span><b>Tabelas de medidas</b><span>110 tabelas de referência com bibliografia</span></a>
+    <a class="tile" href="#preceptor"><span class="i">🧑‍⚕️</span><b>Preceptor</b><span>Avaliar residente · Fale com a COREME</span></a>
+    <a class="tile" href="#residente"><span class="i">🎓</span><b>Residente</b><span>Fale com a COREME · 360°</span></a>
     <a class="tile" href="#cid"><span class="i">🔎</span><b>CID-10</b><span>Obstetrícia e Ginecologia</span></a>
     <a class="tile" href="#impressos"><span class="i">🖨️</span><b>Impressos</b><span>Controle de PA e HGT</span></a>
     <a class="tile" href="#biblioteca"><span class="i">📚</span><b>Biblioteca</b><span>Manual de Alto Risco (MS)</span></a>
   </div>
-  <footer class="disc">Ferramenta de apoio à decisão clínica. Os resultados não substituem o julgamento médico. Nenhum dado de paciente é armazenado ou enviado — todos os cálculos são feitos no próprio aparelho.<br><b>Versão no ar: App RGO HJ v1.7.1 · Tabelas de medidas: Tabela US V 1.1 · atualizado em 21/12/2026.</b></footer>
+  <footer class="disc">Ferramenta de apoio à decisão clínica. Os resultados não substituem o julgamento médico. Nenhum dado de paciente é armazenado ou enviado — todos os cálculos são feitos no próprio aparelho.<br><b>Versão no ar: App RGO HJ v1.8.0 · Tabelas de medidas: Tabela US V 1.1 · atualizado em 21/12/2026.</b></footer>
 </section>
 
 <!-- ===================== DATAÇÃO ===================== -->
@@ -701,6 +716,25 @@ table.tb-t tr.hl td{background:#FFF1B8 !important}
 </section>
 
 <!-- ===================== IMPRESSOS ===================== -->
+<!-- ===================== PRECEPTOR ===================== -->
+<section class="page" id="preceptor">
+  <h1>Preceptor</h1>
+  <p class="lead"><b>Avaliar residente:</b> escolha onde você está. O app abre o formulário indicado, com o cenário já marcado. Faça login com o seu e-mail Google cadastrado na COREME; o preenchimento leva 2–3 minutos, logo após dar o retorno ao residente.</p>
+  <div id="av-aviso-p"></div>
+  <div class="cards" id="av-locais"></div>
+  <h2 class="av-h2">Outros</h2>
+  <div class="cards" id="av-outros"></div>
+</section>
+
+<!-- ===================== RESIDENTE ===================== -->
+<section class="page" id="residente">
+  <h1>Residente</h1>
+  <p class="lead">Contato direto com a COREME e avaliação 360°.</p>
+  <div id="av-aviso-r"></div>
+  <div class="cards" id="av-res"></div>
+</section>
+
+<!-- ===================== IMPRESSOS ===================== -->
 <section class="page" id="impressos">
   <h1>Impressos</h1>
   <p class="lead">Preencha os dados (opcionais) e clique em Imprimir. Sai em A4, com o cabeçalho da residência.</p>
@@ -771,7 +805,7 @@ table.tb-t tr.hl td{background:#FFF1B8 !important}
 <!-- ===================== SOBRE ===================== -->
 <section class="page" id="sobre">
   <h1>Sobre e referências</h1>
-  <p class="lead">App RGO HJ · versão 1.7.1 · dezembro de 2026.</p>
+  <p class="lead">App RGO HJ · versão 1.8.0 · dezembro de 2026.</p>
   <div class="cards">
     <div class="card wide">
       <h2>Aviso</h2>
@@ -823,6 +857,8 @@ table.tb-t tr.hl td{background:#FFF1B8 !important}
 <script src="tev.js"></script>
 <script src="tabelas-data.js"></script>
 <script src="tabelas.js"></script>
+<script src="avaliacao-config.js"></script>
+<script src="avaliacao.js"></script>
 <script src="voice.js"></script>
 </body>
 </html>
