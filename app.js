@@ -438,7 +438,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   segmented('cid-tab',v=>{ cidTab=v; renderCID(); }); on(['cid-q'],renderCID); renderCID();
   segmented('pr-pp',v=>{ ppHoras=v; });
   window.addEventListener('hashchange',route); route();
-  if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(()=>{});
+  if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{});
 });
 
 /* =====================================================================
