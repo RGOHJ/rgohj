@@ -313,6 +313,40 @@ table.tb-t tr.hl td{background:#FFF1B8 !important}
 .av-aviso{margin:0 0 14px}
 .av-lista{margin:0;padding-left:20px;line-height:1.55}
 .av-lista li{margin-bottom:6px}
+
+/* ginecologia */
+.fg-wrap{display:grid;grid-template-columns:minmax(240px,360px) 1fr;gap:18px;align-items:start}
+@media (max-width:760px){.fg-wrap{grid-template-columns:1fr}}
+.fg-svg{width:100%;height:auto}
+.fg-ut{fill:#F3E3E6;stroke:#B97C88;stroke-width:3}
+.fg-cav{fill:#fff;stroke:#C98B97;stroke-width:2}
+.fg-cerv{fill:#fff;stroke:#C98B97;stroke-width:2}
+.fg-ped{stroke:#8A5A9E;stroke-width:4;stroke-linecap:round}
+.fg-m circle{fill:#B79AD0;stroke:#6E4A8A;stroke-width:2;cursor:pointer;transition:fill .15s}
+.fg-m text{font:700 14px var(--body,system-ui);fill:#fff;text-anchor:middle;pointer-events:none}
+.fg-m:hover circle,.fg-m:focus circle{fill:#9A76BC;outline:none}
+.fg-m.on circle{fill:var(--g700);stroke:var(--g900)}
+.fg-leg{font-size:12px;fill:var(--muted)}
+.pq-wrap{display:grid;grid-template-columns:minmax(260px,420px) minmax(240px,320px);gap:18px;align-items:start}
+@media (max-width:760px){.pq-wrap{grid-template-columns:1fr}}
+.pq-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border:2px solid var(--g800);border-radius:10px;overflow:hidden}
+.pq-c{padding:8px;border:1px solid var(--line);display:flex;flex-direction:column;gap:3px;background:#fff}
+.pq-c label{font-weight:700;color:var(--g900);font-size:15px}
+.pq-c input{text-align:center;font-weight:600}
+.pq-c small{font-size:11px;color:var(--muted);line-height:1.25}
+.pq-c.off{background:#f2f2f2;opacity:.55}
+.pq-pic svg{width:100%;height:auto;background:#fff;border:1px solid var(--line);border-radius:10px}
+.pq-fora{fill:#FFF4E5}
+.pq-h{stroke:#C0392B;stroke-width:2;stroke-dasharray:6 4}
+.pq-tk{stroke:#999;stroke-width:1}
+.pq-v{fill:#F6E1E5;fill-opacity:.6;stroke:#9C4F5E;stroke-width:3;stroke-linejoin:round}
+.pq-d{fill:var(--g800)}
+.pq-l{font-size:12px;fill:#333}
+.pq-b{font-weight:700;font-size:13px;fill:var(--g900)}
+.pq-mut{fill:#888;font-size:11px}
+.pq-gh{stroke:var(--g700);stroke-width:3}
+table.pq-t{border-collapse:collapse;margin-top:6px;font-size:14.5px}
+table.pq-t td{border:1px solid var(--line);padding:6px 12px;text-align:center;background:#fff}
 </style>
 </head>
 <body>
@@ -352,10 +386,14 @@ table.tb-t tr.hl td{background:#FFF1B8 !important}
   <a href="#glicemias"><span class="ico">🩸</span>Glicemias na meta</a>
   <a href="#imc"><span class="ico">⚖️</span>IMC e ganho de peso</a>
   <a href="#bishop"><span class="ico">🎯</span>Índice de Bishop</a>
-  <div class="grp">Escores</div>
+  <div class="grp">Escores obstétricos</div>
   <a href="#puqe"><span class="ico">🤢</span>PUQE (náuseas e vômitos)</a>
   <a href="#edimburgo"><span class="ico">💬</span>Edimburgo (EPDS)</a>
-  <a href="#tev"><span class="ico">🦵</span>Risco de TEV</a>
+  <a href="#tev"><span class="ico">🦵</span>Risco de TEV – gestação</a>
+  <div class="grp">Ginecologia</div>
+  <a href="#caprini"><span class="ico">🩹</span>Risco de TEV cirúrgico (Caprini)</a>
+  <a href="#figo-mioma"><span class="ico">🟣</span>Miomas – classificação FIGO</a>
+  <a href="#popq"><span class="ico">📐</span>POP-Q (prolapso)</a>
   <div class="grp">Residência</div>
   <a href="#preceptor"><span class="ico">🧑‍⚕️</span>Preceptor</a>
   <a href="#residente"><span class="ico">🎓</span>Residente</a>
@@ -388,7 +426,10 @@ table.tb-t tr.hl td{background:#FFF1B8 !important}
     <a class="tile" href="#bishop"><span class="i">🎯</span><b>Índice de Bishop</b><span>Avaliação do colo</span></a>
     <a class="tile" href="#puqe"><span class="i">🤢</span><b>PUQE</b><span>Náuseas e vômitos</span></a>
     <a class="tile" href="#edimburgo"><span class="i">💬</span><b>Edimburgo</b><span>Depressão perinatal</span></a>
-    <a class="tile" href="#tev"><span class="i">🦵</span><b>Risco de TEV</b><span>Escore FEBRASGO nº 56</span></a>
+    <a class="tile" href="#tev"><span class="i">🦵</span><b>Risco de TEV – gestação</b><span>Escore FEBRASGO nº 56</span></a>
+    <a class="tile" href="#caprini"><span class="i">🩹</span><b>TEV cirúrgico (Caprini)</b><span>Risco pós-operatório e profilaxia (ACCP)</span></a>
+    <a class="tile" href="#figo-mioma"><span class="i">🟣</span><b>Miomas – FIGO</b><span>Classificação PALM-COEIN 0 a 8</span></a>
+    <a class="tile" href="#popq"><span class="i">📐</span><b>POP-Q</b><span>Estadiamento do prolapso</span></a>
     <a class="tile" href="#tabelas"><span class="i">📐</span><b>Tabelas de medidas</b><span>110 tabelas de referência com bibliografia</span></a>
     <a class="tile" href="#preceptor"><span class="i">🧑‍⚕️</span><b>Preceptor</b><span>Avaliar residente · Fale com a COREME</span></a>
     <a class="tile" href="#residente"><span class="i">🎓</span><b>Residente</b><span>Fale com a COREME · 360°</span></a>
@@ -396,7 +437,7 @@ table.tb-t tr.hl td{background:#FFF1B8 !important}
     <a class="tile" href="#impressos"><span class="i">🖨️</span><b>Impressos</b><span>Controle de PA e HGT</span></a>
     <a class="tile" href="#biblioteca"><span class="i">📚</span><b>Biblioteca</b><span>Manual de Alto Risco (MS)</span></a>
   </div>
-  <footer class="disc">Ferramenta de apoio à decisão clínica. Os resultados não substituem o julgamento médico. Nenhum dado de paciente é armazenado ou enviado — todos os cálculos são feitos no próprio aparelho.<br><b>Versão no ar: App RGO HJ v1.8.0 · Tabelas de medidas: Tabela US V 1.1 · atualizado em 21/12/2026.</b></footer>
+  <footer class="disc">Ferramenta de apoio à decisão clínica. Os resultados não substituem o julgamento médico. Nenhum dado de paciente é armazenado ou enviado — todos os cálculos são feitos no próprio aparelho.<br><b>Versão no ar: App RGO HJ v1.9.0 · Tabelas de medidas: Tabela US V 1.1 · atualizado em 21/12/2026.</b></footer>
 </section>
 
 <!-- ===================== DATAÇÃO ===================== -->
@@ -679,11 +720,28 @@ table.tb-t tr.hl td{background:#FFF1B8 !important}
 
 <!-- ===================== TEV ===================== -->
 <section class="page" id="tev">
-  <h1>Risco de tromboembolismo venoso</h1>
+  <h1>Risco de TEV – gestação e puerpério</h1>
   <p class="lead">Escore para gestantes internadas e puérperas (Protocolo FEBRASGO nº 56). Aplicar na admissão; a Lei 15.448/2026 tornou obrigatória a avaliação de risco de TEV na internação.</p>
   <div class="cards">
     <div class="card wide" id="tev-form"></div>
   </div>
+</section>
+
+<!-- ===================== GINECOLOGIA ===================== -->
+<section class="page" id="caprini">
+  <h1>Risco de TEV cirúrgico (Caprini)</h1>
+  <p class="lead">Modelo de Caprini para pacientes cirúrgicas. Faixas de risco e profilaxia da diretriz ACCP 2012 para cirurgia geral e abdominopélvica (inclui cirurgia ginecológica).</p>
+  <div class="cards"><div class="card wide" id="cap-form"></div></div>
+</section>
+<section class="page" id="figo-mioma">
+  <h1>Miomas – classificação FIGO</h1>
+  <p class="lead">Subclassificação dos leiomiomas do sistema PALM-COEIN (FIGO 2011, revisão 2018): tipos 0 a 8 e híbridos.</p>
+  <div class="cards"><div class="card wide" id="figo-form"></div></div>
+</section>
+<section class="page" id="popq">
+  <h1>POP-Q (prolapso genital)</h1>
+  <p class="lead">Quantificação do prolapso dos órgãos pélvicos (ICS) com estadiamento automático e esquema do perfil vaginal.</p>
+  <div class="cards"><div class="card wide" id="popq-form"></div></div>
 </section>
 
 <!-- ===================== TABELAS DE MEDIDAS ===================== -->
@@ -805,7 +863,7 @@ table.tb-t tr.hl td{background:#FFF1B8 !important}
 <!-- ===================== SOBRE ===================== -->
 <section class="page" id="sobre">
   <h1>Sobre e referências</h1>
-  <p class="lead">App RGO HJ · versão 1.8.0 · dezembro de 2026.</p>
+  <p class="lead">App RGO HJ · versão 1.9.0 · dezembro de 2026.</p>
   <div class="cards">
     <div class="card wide">
       <h2>Aviso</h2>
@@ -855,6 +913,7 @@ table.tb-t tr.hl td{background:#FFF1B8 !important}
 <script src="app.js"></script>
 <script src="v13.js"></script>
 <script src="tev.js"></script>
+<script src="gineco.js"></script>
 <script src="tabelas-data.js"></script>
 <script src="tabelas.js"></script>
 <script src="avaliacao-config.js"></script>
