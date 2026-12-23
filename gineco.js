@@ -21,7 +21,7 @@ PAGE_BIB.caprini = [
   ['Validação do modelo de Caprini em cirurgia geral e ginecológica',['bahl10','stroud14']]
 ];
 PAGE_BIB['figo-mioma'] = [['Classificação FIGO (PALM-COEIN) e subclassificação dos leiomiomas',['munro11','munro18']]];
-PAGE_BIB.popq = [['Sistema POP-Q e estadiamento',['bump96']],['Terminologia IUGA/ICS',['haylen10']],['Ilustração (adaptada, sem legendas)',['blausen14']]];
+PAGE_BIB.popq = [['Sistema POP-Q e estadiamento',['bump96']],['Terminologia IUGA/ICS',['haylen10']],['Ilustração (adaptada, sem legendas; versão sem útero editada a partir da mesma imagem)',['blausen14']]];
 
 /* =====================================================================
    1) CAPRINI
@@ -332,11 +332,12 @@ const PQ_PTS = {
 const PQ_REF = {mea:{x:222,y:605}, hant:{x:312,y:592}, hpost:{x:355,y:630}, hcen:{x:334,y:611}, anus:{x:498,y:699}};
 function pqDraw(){
   const hist=pqHist(), sel=pqHelp;
+  const PTS = hist ? Object.assign({},PQ_PTS,{C:{x:483,y:386,bx:395,by:318}}) : PQ_PTS;
   const badge=(x,y,t,on)=>`<g class="pq-mk${on?' on':''}"><circle cx="${x}" cy="${y}" r="${t.length>2?27:24}"/><text x="${x}" y="${y+8}">${t}</text></g>`;
   const arrow=(x1,y1,x2,y2)=>{ const a=Math.atan2(y2-y1,x2-x1), L=Math.hypot(x2-x1,y2-y1), sx=x1+Math.cos(a)*26, sy=y1+Math.sin(a)*26;
     return `<line x1="${sx.toFixed(0)}" y1="${sy.toFixed(0)}" x2="${x2}" y2="${y2}" class="pq-ar" marker-end="url(#pqArr)"/>`; };
   let svg=`<defs><marker id="pqArr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#111"/></marker></defs>`;
-  Object.entries(PQ_PTS).forEach(([k,p])=>{
+  Object.entries(PTS).forEach(([k,p])=>{
     if(hist && k==='D') return;
     const on=sel===k;
     if(!sel || on){
@@ -355,9 +356,9 @@ function pqDraw(){
   };
   if(sel==='gh') svg+=seg(R.mea,R.hpost,'gh',34,[[R.mea,'meato uretral',-10,-14,'end'],[R.hpost,'hímen posterior',14,-16,'start']]);
   if(sel==='pb') svg+=seg(R.hpost,R.anus,'pb',34,[[R.hpost,'hímen posterior',-12,-14,'end'],[R.anus,'orifício anal',14,-10,'start']]);
-  if(sel==='tvl'){ const top=hist?PQ_PTS.C:PQ_PTS.D; svg+=`<line x1="${R.hcen.x}" y1="${R.hcen.y}" x2="${top.x}" y2="${top.y}" class="pq-ar" marker-start="url(#pqArr)" marker-end="url(#pqArr)"/>`+badge(R.hcen.x+150,R.hcen.y-60,'tvl',true); }
+  if(sel==='tvl'){ const top=hist?PTS.C:PTS.D; svg+=`<line x1="${R.hcen.x}" y1="${R.hcen.y}" x2="${top.x}" y2="${top.y}" class="pq-ar" marker-start="url(#pqArr)" marker-end="url(#pqArr)"/>`+badge(R.hcen.x+150,R.hcen.y-60,'tvl',true); }
   svg+=`<line x1="${R.hant.x-14}" y1="${R.hant.y-8}" x2="${R.hpost.x+14}" y2="${R.hpost.y+8}" class="pq-hy"/>`+((sel==='gh'||sel==='pb')?'':`<text x="${R.hant.x-20}" y="${R.hant.y+2}" text-anchor="end" class="pq-lb2">hímen</text>`);
-  $('pq-pic').innerHTML=`<div class="pq-imgw"><img src="img/popq/pelve-sagital-blausen.jpg" alt="Corte sagital da pelve feminina" width="820" height="825"><svg viewBox="0 0 820 825" aria-hidden="true">${svg}</svg></div>`;
+  $('pq-pic').innerHTML=`<div class="pq-imgw"><img src="img/popq/${hist?'pelve-sagital-histerectomia.jpg':'pelve-sagital-blausen.jpg'}" alt="Corte sagital da pelve feminina${hist?' após histerectomia (cúpula vaginal)':''}" width="820" height="825"><svg viewBox="0 0 820 825" aria-hidden="true">${svg}</svg></div>`;
   const hp=sel&&PQ.find(x=>x[0]===sel);
   const fx=sel&&PQ_FX[sel], ptos=['Aa','Ba','C','Ap','Bp','D'].includes(sel);
   $('pq-cap').innerHTML = hp
