@@ -51,8 +51,7 @@ const PAGE_BIB = {
   imc:[['Curvas de ganho de peso gestacional',['kac']],['Faixas de ganho recomendado',['carrilho23','caderneta']]],
   bishop:[['Índice de Bishop',['bishop']]],
   puqe:[['PUQE-24 (pontos de corte: ≤ 6 leve, 7–12 moderada, ≥ 13 grave)',['koren','ebrahimi','rcog69']]],
-  edimburgo:[['EPDS',['cox','santos']]],
-  biblioteca:[['Manual',['msar']]]
+  edimburgo:[['EPDS',['cox','santos']]]
 };
 function bibItem(k){
   const t=escapeHTML(BIB[k]);
