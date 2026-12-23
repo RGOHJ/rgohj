@@ -29,7 +29,7 @@
     const btn=document.createElement('button'); btn.type='button'; btn.className='df-cal'; btn.title='Escolher no calendário'; btn.setAttribute('aria-label','Abrir calendário');
     btn.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 10h18M8 3v4M16 3v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><rect x="7" y="13" width="3" height="3" rx=".6" fill="currentColor"/></svg>';
     wrap.appendChild(txt); wrap.appendChild(btn); wrap.appendChild(hid);
-    hid.classList.add('df-hidden'); hid.tabIndex=-1;
+    hid.classList.add('df-hidden'); hid.tabIndex=-1; hid.setAttribute('aria-label','Abrir calendário');
     // mantém o texto sincronizado quando o código altera .value (limpar, data de hoje, voz)
     Object.defineProperty(hid,'value',{configurable:true,
       get(){ return desc.get.call(this); },
@@ -50,11 +50,12 @@
       if(iso){ txt.value=isoToBr(iso); if(iso!==desc.get.call(hid)){ desc.set.call(hid,iso); fire(); } }
       txt.classList.toggle('df-bad',!!txt.value && !iso);
     });
-    hid.addEventListener('change',()=>{ txt.value=isoToBr(desc.get.call(hid)); txt.classList.remove('df-bad'); });
-    btn.addEventListener('click',()=>{
-      try{ if(hid.showPicker){ hid.showPicker(); return; } }catch(e){}
-      hid.focus(); hid.click();
-    });
+    const sync=()=>{ txt.value=isoToBr(desc.get.call(hid)); txt.classList.remove('df-bad'); };
+    hid.addEventListener('change',sync); hid.addEventListener('input',sync); hid.addEventListener('blur',sync);
+    btn.tabIndex=-1;
+    // o <input type=date> transparente fica sobre o ícone: o toque abre o calendário nativo (iPhone/Android).
+    // No computador, reforça com showPicker() (Chrome/Edge/Safari abrem só pelo indicador).
+    hid.addEventListener('click',()=>{ try{ if(hid.showPicker && !/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)) hid.showPicker(); }catch(e){} });
   }
   function scan(root){ (root||document).querySelectorAll('input[type=date]').forEach(enhance); }
   document.addEventListener('DOMContentLoaded',()=>{
