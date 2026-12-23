@@ -12,6 +12,7 @@ Object.assign(BIB, {
   munro11:"Munro MG, Critchley HO, Broder MS, Fraser IS; FIGO Working Group on Menstrual Disorders. FIGO classification system (PALM-COEIN) for causes of abnormal uterine bleeding in nongravid women of reproductive age. Int J Gynaecol Obstet. 2011;113(1):3-13. doi: 10.1016/j.ijgo.2010.11.011. PMID: 21345435.",
   munro18:"Munro MG, Critchley HOD, Fraser IS; FIGO Menstrual Disorders Committee. The two FIGO systems for normal and abnormal uterine bleeding symptoms and classification of causes of abnormal uterine bleeding in the reproductive years: 2018 revisions. Int J Gynaecol Obstet. 2018;143(3):393-408. doi: 10.1002/ijgo.12666. PMID: 30198563.",
   bump96:"Bump RC, Mattiasson A, Bø K, Brubaker LP, DeLancey JO, Klarskov P, Shull BL, Smith AR. The standardization of terminology of female pelvic organ prolapse and pelvic floor dysfunction. Am J Obstet Gynecol. 1996;175(1):10-17. doi: 10.1016/s0002-9378(96)70243-0. PMID: 8694033.",
+  blausen14:"Blausen.com staff (2014). Medical gallery of Blausen Medical 2014. WikiJournal of Medicine. 2014;1(2):10. doi: 10.15347/wjm/2014.010. Figura 0400 (Female Reproductive System), licença CC BY 3.0; adaptada sem legendas.",
   haylen10:"Haylen BT, de Ridder D, Freeman RM, Swift SE, Berghmans B, Lee J, et al. An International Urogynecological Association (IUGA)/International Continence Society (ICS) joint report on the terminology for female pelvic floor dysfunction. Neurourol Urodyn. 2010;29(1):4-20. doi: 10.1002/nau.20798. PMID: 19941278."
 });
 PAGE_BIB.caprini = [
@@ -20,7 +21,7 @@ PAGE_BIB.caprini = [
   ['Validação do modelo de Caprini em cirurgia geral e ginecológica',['bahl10','stroud14']]
 ];
 PAGE_BIB['figo-mioma'] = [['Classificação FIGO (PALM-COEIN) e subclassificação dos leiomiomas',['munro11','munro18']]];
-PAGE_BIB.popq = [['Sistema POP-Q e estadiamento',['bump96']],['Terminologia IUGA/ICS',['haylen10']]];
+PAGE_BIB.popq = [['Sistema POP-Q e estadiamento',['bump96']],['Terminologia IUGA/ICS',['haylen10']],['Ilustração (adaptada, sem legendas)',['blausen14']]];
 
 /* =====================================================================
    1) CAPRINI
@@ -274,7 +275,7 @@ const PQ = [ // id, rótulo, descrição curta, explicação (ajuda)
   ['Bp','Bp','Parede posterior','Posição mais distal da parede vaginal posterior superior. Sem prolapso = −3.'],
   ['D','D','Fórnice posterior','Fórnice posterior (fundo de saco de Douglas). Não se aplica após histerectomia.']
 ];
-let pqView='aval', pqHelp=null;
+let pqHelp=null;
 
 function buildPopq(){
   const c=$('popq-form'); if(!c) return;
@@ -283,13 +284,12 @@ function buildPopq(){
    `<div class="row" style="align-items:center;margin-bottom:10px;gap:10px">
       <div class="seg" id="pq-ut"><button type="button" data-v="com" class="on">Com útero</button><button type="button" data-v="sem">Sem útero (histerectomia)</button></div>
     </div>
-    <div class="note" style="margin:0 0 8px">Medidas em cm em relação ao hímen, em esforço máximo (Valsalva): negativo = acima do hímen (dentro); positivo = abaixo (fora). gh, pb e tvl são positivos. Toque num campo para ver onde se mede.</div>
+    <div class="note" style="margin:0 0 8px">Medidas em cm em relação ao hímen, em esforço máximo (Valsalva): negativo = acima do hímen (dentro); positivo = abaixo (fora). gh, pb e tvl são positivos. Toque num campo (ou num ponto da figura) para ver o que ele representa.</div>
     <div class="pq-wrap">
       <div class="pq-grid">${PQ.map(cell).join('')}</div>
       <div class="pq-side">
         <div class="pq-pic" id="pq-pic"></div>
         <div class="pq-cap" id="pq-cap"></div>
-        <div class="seg" id="pq-view" style="margin-top:8px"><button type="button" data-v="aval" class="on">Avaliação</button><button type="button" data-v="normal">Normal</button></div>
       </div>
     </div>
     <div class="res" id="popq-res"></div>
@@ -302,121 +302,44 @@ function buildPopq(){
         <li><b>Estádio III:</b> a parte mais distal está a mais de 1 cm abaixo do hímen, mas menos que (tvl − 2).</li>
         <li><b>Estádio IV:</b> eversão completa ou quase — a parte mais distal alcança pelo menos (tvl − 2).</li></ul></div></details>`;
   segmented('pq-ut',()=>calcPopq());
-  segmented('pq-view',v=>{ pqView=v; pqHelp=null; calcPopq(); });
   c.addEventListener('input',calcPopq);
   c.querySelectorAll('.pq-c input').forEach(inp=>{
-    inp.addEventListener('focus',()=>{ pqHelp=inp.id.slice(3); calcPopq(); });
-    inp.addEventListener('blur',()=>{ setTimeout(()=>{ if(!c.querySelector('.pq-c input:focus')){ pqHelp=null; calcPopq(); } },120); });
+    inp.addEventListener('focus',()=>{ pqHelp=inp.id.slice(3); pqDraw(); });
   });
+  $('pq-pic').addEventListener('click',e=>{ const g=e.target.closest('[data-p]'); if(g){ pqHelp=g.dataset.p; pqDraw(); } });
   $('pq-clear').onclick=()=>{ PQ.forEach(([id])=>$('pq-'+id).value=''); pqHelp=null; calcPopq(); };
   calcPopq();
 }
 function pqHist(){ const b=$('pq-ut').querySelector('button.on'); return b && b.dataset.v==='sem'; }
 
-/* ---------- ilustração sagital (original, esquemática) ---------- */
-function pqGeom(v,hist){
-  const k=10.5, I={x:214,y:262};
-  const u={x:0.40,y:-0.916}, n={x:-0.916,y:-0.40};          // u = eixo vaginal (para dentro); n = lado anterior
-  const P=(s,off)=>({x:I.x+u.x*s*k+n.x*off, y:I.y+u.y*s*k+n.y*off});
-  const w=(val)=>8+Math.max(0,val+1.5)*4.6;                   // parede abaula ao descer
-  const tvl=v.tvl||10, C=v.C, D=hist?null:v.D;
-  const g={P,I,u,n,k};
-  g.Ha=P(0,8); g.Hp=P(0,-8);
-  g.Aa=P(-v.Aa, v.Aa>0? 8+v.Aa*3.2 : w(v.Aa)); g.Ba=P(-v.Ba, v.Ba>0? 5 : w(v.Ba)+2);
-  g.Ap=P(-v.Ap, -(v.Ap>0? 8+v.Ap*3.2 : w(v.Ap))); g.Bp=P(-v.Bp, -(v.Bp>0? 5 : w(v.Bp)+2));
-  g.Cc=P(-C,0);
-  const wc=Math.max(10,w(C)*0.9);
-  g.Ca=P(-C+0.4, wc); g.Cp=P(-C+0.4,-wc);
-  g.D = hist? null : P(-D,-7);
-  // luz vaginal
-  // pontos de retorno: a parede que desce além do hímen forma um "saco" e volta para dentro
-  const Ra = v.Ba>0 && v.Ba>C ? [P(-v.Ba*0.5,-(6+v.Ba*3.4)), P(0.4,-4)] : v.Ba>-1 && v.Ba>C ? [P(0.6,-5)] : [];
-  const Rp = v.Bp>0 && (hist||v.Bp>v.D) ? [P(0.4,4), P(-v.Bp*0.5,6+v.Bp*3.4)] : v.Bp>-1 && (hist||v.Bp>v.D) ? [P(0.6,5)] : [];
-  g.lumen = hist ? [g.Ha,g.Aa,g.Ba,...Ra,P(-C,8),P(-C-0.3,0),P(-C,-8),...Rp,g.Bp,g.Ap,g.Hp]
-                 : [g.Ha,g.Aa,g.Ba,...Ra,g.Ca,P(-C-0.2,4),P(-C-0.2,-4),g.Cp,P(-D+0.2,-12),g.D,...Rp,g.Bp,g.Ap,g.Hp];
-  // útero: colo no ponto C; corpo anteversofletido que se verticaliza com o prolapso
-  const t=Math.max(0,Math.min(1,(C+(tvl-2))/(tvl-2)));
-  const b0={x:-0.62,y:-0.78}; let bx=b0.x*(1-t)+u.x*t, by=b0.y*(1-t)+u.y*t; const bl=Math.hypot(bx,by); bx/=bl; by/=bl;
-  g.cervTop=P(-C+2.6,0);
-  g.uterus={cx:g.cervTop.x+bx*3.4*k, cy:g.cervTop.y+by*3.4*k, ang:Math.atan2(by,bx)*180/Math.PI};
-  g.ang=Math.atan2(u.y,u.x)*180/Math.PI;
-  // bexiga: cúpula fixa atrás da sínfise; base acompanha a parede anterior
-  const ext=(p,off)=>({x:p.x+n.x*off,y:p.y+n.y*off});
-  g.BN=ext(g.Aa,11);
-  g.bladder=[g.BN, P(4.2,62), P(7.6,74), P(10.4,52), P(9.6,26), ext(hist?P(-C+1.2,8):P(-C+1.6,wc),12), ext(g.Ba,11)];
-  g.meatus=P(-0.2,24);
-  // reto: parede posterior fixa (sacro); parede anterior acompanha a parede vaginal posterior
-  const pb=v.pb||3;
-  g.anus=P(-0.4,-(10+pb*k));
-  const exb=(p,off)=>({x:p.x-n.x*off,y:p.y-n.y*off});
-  g.rectum=[g.anus, P(2.4,-(10+pb*k*0.8)), exb(g.Ap,11), exb(g.Bp,11), hist?P(-C+1.5,-22):exb(g.D,12), P(11.5,-30), P(12.5,-52), P(7,-66), P(3,-60), P(0.6,-(16+pb*k))];
-  return g;
-}
-function pqSmooth(pts,closed=true){
-  const p=pts, N=p.length; let d=`M${p[0].x.toFixed(1)},${p[0].y.toFixed(1)}`;
-  const at=(i)=>closed?p[(i+N)%N]:p[Math.max(0,Math.min(N-1,i))];
-  for(let i=0;i<(closed?N:N-1);i++){
-    const p0=at(i-1),p1=at(i),p2=at(i+1),p3=at(i+2);
-    d+=` C${(p1.x+(p2.x-p0.x)/6).toFixed(1)},${(p1.y+(p2.y-p0.y)/6).toFixed(1)} ${(p2.x-(p3.x-p1.x)/6).toFixed(1)},${(p2.y-(p3.y-p1.y)/6).toFixed(1)} ${p2.x.toFixed(1)},${p2.y.toFixed(1)}`;
-  }
-  return d+(closed?' Z':'');
-}
-function pqOrgans(g,hist,cls){
-  const ut = hist ? '' :
-    `<g transform="translate(${g.uterus.cx.toFixed(1)},${g.uterus.cy.toFixed(1)}) rotate(${(g.uterus.ang).toFixed(1)})"><ellipse rx="${(3.6*g.k).toFixed(1)}" ry="${(2.3*g.k).toFixed(1)}" class="${cls}ut"/><path d="M${(-2.2*g.k).toFixed(1)},0 Q0,${(-0.5*g.k).toFixed(1)} ${(2.4*g.k).toFixed(1)},0" class="${cls}cavu"/></g>
-     <g transform="translate(${((g.Cc.x+g.cervTop.x)/2).toFixed(1)},${((g.Cc.y+g.cervTop.y)/2).toFixed(1)}) rotate(${g.ang.toFixed(1)})"><rect x="${(-1.5*g.k).toFixed(1)}" y="${(-1.05*g.k).toFixed(1)}" width="${(3.1*g.k).toFixed(1)}" height="${(2.1*g.k).toFixed(1)}" rx="${(0.9*g.k).toFixed(1)}" class="${cls}ut"/></g>`;
-  return `<path d="${pqSmooth(g.rectum)}" class="${cls}rec"/>
-    <path d="${pqSmooth(g.bladder)}" class="${cls}bla"/>
-    <path d="M${g.meatus.x.toFixed(1)},${g.meatus.y.toFixed(1)} Q${((g.meatus.x+g.BN.x)/2+6).toFixed(1)},${((g.meatus.y+g.BN.y)/2).toFixed(1)} ${g.BN.x.toFixed(1)},${g.BN.y.toFixed(1)}" class="${cls}ure"/>
-    ${ut}
-    <path d="${pqSmooth(g.lumen)}" class="${cls}vag"/>`;
-}
-function pqNormalVals(v){ const tvl=v.tvl||10; return {Aa:-3,Ba:-3,C:-(tvl-2),D:-tvl,Ap:-3,Bp:-3,gh:v.gh||3,pb:v.pb||3,tvl}; }
-
-function popqSVG(v,hist,mode,help){
-  const nv=pqNormalVals(v);
-  const vv = mode==='normal'||help ? nv : Object.fromEntries(Object.entries(v).map(([k2,x])=>[k2, x===null?nv[k2]:x]));
-  const g=pqGeom(vv,hist), gn=pqGeom(nv,hist);
-  const P=g.P;
-  // silhueta e pelve (fixas)
-  const sym=P(1.6,52), sac1=P(13,-58), sac2=P(6,-74), cox=P(1.2,-66);
-  const skin=`M20,20 L20,190 Q30,268 ${P(0,58).x.toFixed(0)},${(P(0,58).y+10).toFixed(0)} Q${P(0,30).x.toFixed(0)},${(P(0,30).y+8).toFixed(0)} ${g.meatus.x.toFixed(0)},${(g.meatus.y+6).toFixed(0)} L${g.anus.x.toFixed(0)},${(g.anus.y+6).toFixed(0)} Q${(g.anus.x+60).toFixed(0)},${(g.anus.y+4).toFixed(0)} 360,300 Q395,240 392,20 Z`;
-  let html=`<svg viewBox="0 0 400 380" aria-label="Corte sagital esquemático da pelve feminina">
-    <defs>
-      <linearGradient id="pqSkin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FCE6BE"/><stop offset="1" stop-color="#F6D29B"/></linearGradient>
-      <radialGradient id="pqOrg" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#F3B4BC"/><stop offset="1" stop-color="#D9808D"/></radialGradient>
-      <radialGradient id="pqRec" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#C97A86"/><stop offset="1" stop-color="#9C4A58"/></radialGradient>
-    </defs>
-    <rect x="0" y="0" width="400" height="380" fill="#EAF4EC"/>
-    <path d="${skin}" fill="url(#pqSkin)" stroke="#D9A97A" stroke-width="2"/>
-    <path d="M20,${g.I.y+40} L20,380 L360,380 Q370,${g.I.y+30} 360,300 Q${(g.anus.x+60).toFixed(0)},${(g.anus.y+4).toFixed(0)} ${g.anus.x.toFixed(0)},${(g.anus.y+6).toFixed(0)} L${g.meatus.x.toFixed(0)},${(g.meatus.y+6).toFixed(0)} Q30,${g.I.y+20} 20,${g.I.y+40} Z" fill="#EFC3A3" opacity=".9"/>
-    <path d="M70,60 Q60,150 ${P(4,70).x.toFixed(0)},${P(4,70).y.toFixed(0)} L${P(12,-50).x.toFixed(0)},${P(12,-50).y.toFixed(0)} Q330,140 330,60 Z" fill="#E9B9B9" opacity=".35"/>
-    <ellipse cx="${sym.x.toFixed(1)}" cy="${sym.y.toFixed(1)}" rx="13" ry="26" transform="rotate(${(g.ang+90).toFixed(0)} ${sym.x.toFixed(1)} ${sym.y.toFixed(1)})" class="pq-bone"/>
-    <path d="M${sac1.x.toFixed(0)},${(sac1.y-90).toFixed(0)} Q${(sac1.x+30).toFixed(0)},${sac1.y.toFixed(0)} ${sac2.x.toFixed(0)},${sac2.y.toFixed(0)} L${cox.x.toFixed(0)},${cox.y.toFixed(0)}" class="pq-sac"/>
-    ${pqOrgans(g,hist,'pq-o-')}
-    ${(mode==='aval'&&!help)?`<g class="pq-norm">${pqOrgans(gn,hist,'pq-n-')}</g>`:''}
-    <line x1="${(g.I.x+g.n.x*-34).toFixed(1)}" y1="${(g.I.y+g.n.y*-34).toFixed(1)}" x2="${(g.I.x+g.n.x*34).toFixed(1)}" y2="${(g.I.y+g.n.y*34).toFixed(1)}" class="pq-h"/>
-    <text x="${(g.I.x+g.n.x*-36).toFixed(1)}" y="${(g.I.y+g.n.y*-36+14).toFixed(1)}" class="pq-l">hímen</text>
-    <text x="34" y="44" class="pq-l pq-mut">anterior</text><text x="380" y="44" text-anchor="end" class="pq-l pq-mut">posterior</text>`;
-  // marcadores
-  const mk=(p,l,dx=0,dy=0)=>`<g class="pq-mk"><circle cx="${(p.x+dx).toFixed(1)}" cy="${(p.y+dy).toFixed(1)}" r="11"/><text x="${(p.x+dx).toFixed(1)}" y="${(p.y+dy+4.5).toFixed(1)}">${l}</text></g>`;
-  const dot=(p)=>`<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="3.5" class="pq-dot"/>`;
-  const pos={Aa:[g.Aa,-16,-4],Ba:[g.Ba,-18,-10],C:[g.Cc,4,-18],Ap:[g.Ap,16,4],Bp:[g.Bp,18,0],D:[g.D,14,-12]};
-  if(help){
-    if(pos[help] && pos[help][0]) html+=dot(pos[help][0])+mk(pos[help][0],help,pos[help][1],pos[help][2]);
-    if(help==='gh'||help==='pb'||help==='tvl'){
-      const br=(a,b,l,off)=>{ const ax=a.x,ay=a.y+off,bx=b.x,by=b.y+off; return `<path d="M${ax},${ay-6} V${ay+6} M${ax},${ay} H${bx} M${bx},${by-6} V${by+6}" class="pq-br"/>`+mk({x:(ax+bx)/2,y:ay+18},l); };
-      if(help==='gh') html+=br(g.meatus,g.Hp,'gh',14);
-      if(help==='pb') html+=br(g.Hp,g.anus,'pb',14);
-      if(help==='tvl'){ const top=hist?P(-vv.C,0):g.D; html+=`<line x1="${g.I.x}" y1="${g.I.y}" x2="${top.x.toFixed(1)}" y2="${top.y.toFixed(1)}" class="pq-br"/>`+mk({x:(g.I.x+top.x)/2+16,y:(g.I.y+top.y)/2},'tvl'); }
+/* Figura: Blausen.com staff (2014), CC BY 3.0, sem legendas. Coordenadas no tamanho original (820 × 825). */
+const PQ_PTS = {
+  Aa:{x:403,y:534,bx:290,by:500}, Ba:{x:433,y:453,bx:330,by:405}, C:{x:502,y:397,bx:405,by:325},
+  D:{x:529,y:367,bx:615,by:300}, Ap:{x:437,y:535,bx:530,by:590}, Bp:{x:490,y:453,bx:590,by:505}
+};
+const PQ_REF = {mea:{x:240,y:617}, hpost:{x:381,y:629}, hcen:{x:363,y:617}, anus:{x:492,y:695}};
+function pqDraw(){
+  const hist=pqHist(), sel=pqHelp;
+  const badge=(x,y,t,on)=>`<g class="pq-mk${on?' on':''}"><circle cx="${x}" cy="${y}" r="${t.length>2?27:24}"/><text x="${x}" y="${y+8}">${t}</text></g>`;
+  const arrow=(x1,y1,x2,y2)=>{ const a=Math.atan2(y2-y1,x2-x1), L=Math.hypot(x2-x1,y2-y1), sx=x1+Math.cos(a)*26, sy=y1+Math.sin(a)*26;
+    return `<line x1="${sx.toFixed(0)}" y1="${sy.toFixed(0)}" x2="${x2}" y2="${y2}" class="pq-ar" marker-end="url(#pqArr)"/>`; };
+  let svg=`<defs><marker id="pqArr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#111"/></marker></defs>`;
+  Object.entries(PQ_PTS).forEach(([k,p])=>{
+    if(hist && k==='D') return;
+    const on=sel===k;
+    if(!sel || on){
+      svg+=`<g data-p="${k}" style="cursor:pointer">${on?arrow(p.bx,p.by,p.x,p.y):''}<circle cx="${p.x}" cy="${p.y}" r="${on?9:7}" class="pq-pt"/>${on?badge(p.bx,p.by,k,true):`<text x="${p.x+(['Ap','Bp','D'].includes(k)?14:-14)}" y="${p.y+6}" text-anchor="${['Ap','Bp','D'].includes(k)?'start':'end'}" class="pq-lb">${k}</text>`}</g>`;
     }
-  } else if(mode==='aval'){
-    const near=(a,b)=>Math.abs((vv[a]??0)-(vv[b]??0))<1.6;
-    const extra={Aa:near('Aa','Ba')?12:0, Ap:near('Ap','Bp')?12:0};
-    ['Aa','Ba','C','Ap','Bp','D'].forEach(k2=>{ if(pos[k2]&&pos[k2][0]) html+=dot(pos[k2][0])+`<text x="${(pos[k2][0].x+pos[k2][1]*0.9).toFixed(1)}" y="${(pos[k2][0].y+pos[k2][2]*0.6+4+(extra[k2]||0)).toFixed(1)}" class="pq-l pq-b" text-anchor="middle">${k2}</text>`; });
-  }
-  html+=`<text x="10" y="372" class="pq-l pq-mut">Ilustração esquemática original · ${help?'onde medir':mode==='normal'?'anatomia normal':'tracejado = anatomia normal'}</text></svg>`;
-  return html;
+  });
+  const R=PQ_REF;
+  const brk=(a,b,l)=>{ const y=Math.max(a.y,b.y)+40; return `<path d="M${a.x},${a.y+8} V${y+12} M${b.x},${b.y+8} V${y+12}" class="pq-tk2"/><line x1="${a.x+4}" y1="${y}" x2="${b.x-4}" y2="${y}" class="pq-ar" marker-start="url(#pqArr)" marker-end="url(#pqArr)"/>${badge((a.x+b.x)/2,y+42,l,true)}`; };
+  if(sel==='gh') svg+=brk(R.mea,R.hpost,'gh');
+  if(sel==='pb') svg+=brk(R.hpost,R.anus,'pb');
+  if(sel==='tvl'){ const top=hist?PQ_PTS.C:PQ_PTS.D; svg+=`<line x1="${R.hcen.x}" y1="${R.hcen.y}" x2="${top.x}" y2="${top.y}" class="pq-ar" marker-start="url(#pqArr)" marker-end="url(#pqArr)"/>`+badge(R.hcen.x+150,R.hcen.y-60,'tvl',true); }
+  if(!sel || ['gh','pb','tvl'].includes(sel)) svg+=`<line x1="${R.mea.x-20}" y1="${R.mea.y-10}" x2="${R.hpost.x+22}" y2="${R.hpost.y+6}" class="pq-hy"/><text x="${R.mea.x-24}" y="${R.mea.y+24}" text-anchor="end" class="pq-lb2">hímen</text>`;
+  $('pq-pic').innerHTML=`<div class="pq-imgw"><img src="img/popq/pelve-sagital-blausen.jpg" alt="Corte sagital da pelve feminina" width="820" height="825"><svg viewBox="0 0 820 825" aria-hidden="true">${svg}</svg></div>`;
+  const hp=sel&&PQ.find(x=>x[0]===sel);
+  $('pq-cap').innerHTML = hp ? `<span class="pq-badge">${hp[1]}</span> ${hp[3]}` : 'Toque num campo ou num ponto para ver o que cada medida representa.';
 }
 
 function calcPopq(){
@@ -424,9 +347,7 @@ function calcPopq(){
   $('pqc-D').classList.toggle('off',hist); $('pq-D').disabled=hist;
   const v={}; PQ.forEach(([id])=>{ v[id]=num('pq-'+id); });
   if(hist) v.D=null;
-  $('pq-pic').innerHTML=popqSVG(v,hist,pqView,pqHelp);
-  const hp=pqHelp&&PQ.find(x=>x[0]===pqHelp);
-  $('pq-cap').innerHTML = hp ? `<span class="pq-badge">${hp[1]}</span> ${hp[3]}` : (pqView==='normal'?'Anatomia normal (sem prolapso), para comparação.':'Avaliação: órgãos na posição medida; contorno tracejado = posição normal.');
+  pqDraw();
   const req=['Aa','Ba','C','gh','pb','tvl','Ap','Bp'].concat(hist?[]:['D']);
   const falta=req.filter(k=>v[k]===null);
   const algum=req.some(k=>v[k]!==null);
