@@ -276,6 +276,18 @@ const PQ = [ // id, rótulo, descrição curta, explicação (ajuda)
   ['D','D','Fórnice posterior','<b>Ponto D</b> (posterior fornix – fórnice posterior): fundo de saco posterior (de Douglas), no nível da inserção dos ligamentos uterossacros no colo. Omitido após histerectomia (sem colo).']
 ];
 let pqHelp=null;
+// faixa de variação e exemplo de suporte normal (Bump et al., 1996)
+const PQ_FX = {
+  Aa:['−3 a +3 cm','−3 cm'],
+  Ba:['−3 cm a +tvl','−3 cm'],
+  C:['−tvl a +tvl','≈ −8 cm (alguns cm acima do hímen)'],
+  gh:['medida em cm, sempre positiva (sem sinal)','≈ 2 cm'],
+  pb:['medida em cm, sempre positiva (sem sinal)','≈ 3 cm'],
+  tvl:['medida em cm, sempre positiva (sem sinal)','≈ 10 cm'],
+  Ap:['−3 a +3 cm','−3 cm'],
+  Bp:['−3 cm a +tvl','−3 cm'],
+  D:['−tvl a +tvl','≈ −10 cm']
+};
 
 function buildPopq(){
   const c=$('popq-form'); if(!c) return;
@@ -344,10 +356,14 @@ function pqDraw(){
   if(sel==='gh') svg+=seg(R.mea,R.hpost,'gh',34,[[R.mea,'meato uretral',-10,-14,'end'],[R.hpost,'hímen posterior',14,-16,'start']]);
   if(sel==='pb') svg+=seg(R.hpost,R.anus,'pb',34,[[R.hpost,'hímen posterior',-12,-14,'end'],[R.anus,'orifício anal',14,-10,'start']]);
   if(sel==='tvl'){ const top=hist?PQ_PTS.C:PQ_PTS.D; svg+=`<line x1="${R.hcen.x}" y1="${R.hcen.y}" x2="${top.x}" y2="${top.y}" class="pq-ar" marker-start="url(#pqArr)" marker-end="url(#pqArr)"/>`+badge(R.hcen.x+150,R.hcen.y-60,'tvl',true); }
-  if(!sel || ['gh','pb','tvl'].includes(sel)) svg+=`<line x1="${R.hant.x-14}" y1="${R.hant.y-8}" x2="${R.hpost.x+14}" y2="${R.hpost.y+8}" class="pq-hy"/>`+((sel==='gh'||sel==='pb')?'':`<text x="${R.hant.x-20}" y="${R.hant.y+2}" text-anchor="end" class="pq-lb2">hímen</text>`);
+  svg+=`<line x1="${R.hant.x-14}" y1="${R.hant.y-8}" x2="${R.hpost.x+14}" y2="${R.hpost.y+8}" class="pq-hy"/>`+((sel==='gh'||sel==='pb')?'':`<text x="${R.hant.x-20}" y="${R.hant.y+2}" text-anchor="end" class="pq-lb2">hímen</text>`);
   $('pq-pic').innerHTML=`<div class="pq-imgw"><img src="img/popq/pelve-sagital-blausen.jpg" alt="Corte sagital da pelve feminina" width="820" height="825"><svg viewBox="0 0 820 825" aria-hidden="true">${svg}</svg></div>`;
   const hp=sel&&PQ.find(x=>x[0]===sel);
-  $('pq-cap').innerHTML = hp ? `${hp[3]}` : 'Toque num campo ou num ponto para ver o que cada medida representa.';
+  const fx=sel&&PQ_FX[sel], ptos=['Aa','Ba','C','Ap','Bp','D'].includes(sel);
+  $('pq-cap').innerHTML = hp
+    ? `${hp[3]}<div class="pq-fx"><div><b>Variação:</b> ${fx[0]}</div><div><b>Suporte normal</b> (exemplo de Bump, 1996): ${fx[1]}</div>${ptos?'<div class="pq-sg">Hímen = 0 · negativo = acima do hímen (dentro da vagina) · positivo = abaixo do hímen (para fora).</div>':''}</div><button class="btn ghost small" type="button" id="pq-all" style="margin-top:6px">Ver todos os pontos</button>`
+    : 'Imagem com todos os pontos. Toque num campo ou num ponto para ver só aquela medida, com a descrição e a faixa de variação.';
+  const ba=$('pq-all'); if(ba) ba.onclick=()=>{ pqHelp=null; if(document.activeElement) document.activeElement.blur(); pqDraw(); };
 }
 
 function calcPopq(){
