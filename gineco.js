@@ -314,10 +314,10 @@ function pqHist(){ const b=$('pq-ut').querySelector('button.on'); return b && b.
 
 /* Figura: Blausen.com staff (2014), CC BY 3.0, sem legendas. Coordenadas no tamanho original (820 × 825). */
 const PQ_PTS = {
-  Aa:{x:385,y:523,bx:280,by:490}, Ba:{x:415,y:441,bx:315,by:395}, C:{x:500,y:396,bx:410,by:320},
-  D:{x:529,y:367,bx:615,by:300}, Ap:{x:455,y:547,bx:545,by:600}, Bp:{x:504,y:462,bx:600,by:510}
+  Aa:{x:384,y:522,bx:280,by:490}, Ba:{x:413,y:441,bx:315,by:395}, C:{x:496,y:393,bx:405,by:318},
+  D:{x:529,y:367,bx:615,by:300}, Ap:{x:456,y:547,bx:548,by:600}, Bp:{x:509,y:465,bx:605,by:512}
 };
-const PQ_REF = {mea:{x:240,y:617}, hpost:{x:386,y:632}, hcen:{x:361,y:616}, anus:{x:492,y:695}};
+const PQ_REF = {mea:{x:240,y:617}, hant:{x:325,y:599}, hpost:{x:400,y:641}, hcen:{x:350,y:609}, anus:{x:493,y:696}};
 function pqDraw(){
   const hist=pqHist(), sel=pqHelp;
   const badge=(x,y,t,on)=>`<g class="pq-mk${on?' on':''}"><circle cx="${x}" cy="${y}" r="${t.length>2?27:24}"/><text x="${x}" y="${y+8}">${t}</text></g>`;
@@ -336,7 +336,7 @@ function pqDraw(){
   if(sel==='gh') svg+=brk(R.mea,R.hpost,'gh');
   if(sel==='pb') svg+=brk(R.hpost,R.anus,'pb');
   if(sel==='tvl'){ const top=hist?PQ_PTS.C:PQ_PTS.D; svg+=`<line x1="${R.hcen.x}" y1="${R.hcen.y}" x2="${top.x}" y2="${top.y}" class="pq-ar" marker-start="url(#pqArr)" marker-end="url(#pqArr)"/>`+badge(R.hcen.x+150,R.hcen.y-60,'tvl',true); }
-  if(!sel || ['gh','pb','tvl'].includes(sel)) svg+=`<line x1="${R.mea.x-20}" y1="${R.mea.y-10}" x2="${R.hpost.x+22}" y2="${R.hpost.y+6}" class="pq-hy"/><text x="${R.mea.x-24}" y="${R.mea.y+24}" text-anchor="end" class="pq-lb2">hímen</text>`;
+  if(!sel || ['gh','pb','tvl'].includes(sel)) svg+=`<line x1="${R.hant.x-14}" y1="${R.hant.y-8}" x2="${R.hpost.x+14}" y2="${R.hpost.y+8}" class="pq-hy"/><text x="${R.hant.x-20}" y="${R.hant.y+2}" text-anchor="end" class="pq-lb2">hímen</text>`;
   $('pq-pic').innerHTML=`<div class="pq-imgw"><img src="img/popq/pelve-sagital-blausen.jpg" alt="Corte sagital da pelve feminina" width="820" height="825"><svg viewBox="0 0 820 825" aria-hidden="true">${svg}</svg></div>`;
   const hp=sel&&PQ.find(x=>x[0]===sel);
   $('pq-cap').innerHTML = hp ? `<span class="pq-badge">${hp[1]}</span> ${hp[3]}` : 'Toque num campo ou num ponto para ver o que cada medida representa.';
