@@ -265,15 +265,15 @@ function calcFigo(){
    3) POP-Q
    ===================================================================== */
 const PQ = [ // id, rótulo, descrição curta, explicação (ajuda)
-  ['Aa','Aa','Parede anterior','Parede vaginal anterior, na linha média, 3 cm proximal ao hímen. Varia de −3 a +3.'],
-  ['Ba','Ba','Parede anterior','Posição mais distal da parede vaginal anterior superior (entre Aa e o colo ou a cúpula). Sem prolapso = −3.'],
-  ['C','C','Colo ou cúpula','Borda mais distal do colo uterino ou da cicatriz da cúpula vaginal (após histerectomia).'],
-  ['gh','gh','Hiato genital','Hiato genital: do meio do meato uretral externo até a linha média posterior do hímen.'],
-  ['pb','pb','Corpo perineal','Corpo perineal: da margem posterior do hiato genital até o meio do orifício anal.'],
-  ['tvl','tvl','Comprimento vaginal','Comprimento vaginal total: profundidade da vagina com C ou D reduzidos à posição normal.'],
-  ['Ap','Ap','Parede posterior','Parede vaginal posterior, na linha média, 3 cm proximal ao hímen. Varia de −3 a +3.'],
-  ['Bp','Bp','Parede posterior','Posição mais distal da parede vaginal posterior superior. Sem prolapso = −3.'],
-  ['D','D','Fórnice posterior','Fórnice posterior (fundo de saco de Douglas). Não se aplica após histerectomia.']
+  ['Aa','Aa','Parede anterior','<b>Ponto Aa</b> (anterior wall, point a – parede anterior): ponto na linha média da parede vaginal anterior, 3 cm proximal ao meato uretral externo (corresponde à prega uretrovesical). Varia de −3 a +3 cm em relação ao hímen.'],
+  ['Ba','Ba','Parede anterior','<b>Ponto Ba</b> (anterior wall, point b – parede anterior): posição mais distal (mais pendente) de qualquer parte da parede vaginal anterior superior, entre o fórnice anterior ou a cúpula e o ponto Aa. Sem prolapso = −3 cm.'],
+  ['C','C','Colo ou cúpula','<b>Ponto C</b> (cervix or cuff – colo ou cúpula): borda mais distal (mais pendente) do colo uterino ou, após histerectomia total, da cicatriz da cúpula vaginal.'],
+  ['gh','gh','Hiato genital','<b>gh</b> (genital hiatus – hiato genital): medida do meio do meato uretral externo até a linha média posterior do hímen (carúncula himenal posterior).'],
+  ['pb','pb','Corpo perineal','<b>pb</b> (perineal body – corpo perineal): medida da margem posterior do hiato genital (linha média posterior do hímen) até o meio do orifício anal.'],
+  ['tvl','tvl','Comprimento vaginal','<b>tvl</b> (total vaginal length – comprimento vaginal total): maior profundidade da vagina, em cm, com o ponto C ou D reduzido à sua posição normal.'],
+  ['Ap','Ap','Parede posterior','<b>Ponto Ap</b> (posterior wall, point a – parede posterior): ponto na linha média da parede vaginal posterior, 3 cm proximal ao hímen. Varia de −3 a +3 cm em relação ao hímen.'],
+  ['Bp','Bp','Parede posterior','<b>Ponto Bp</b> (posterior wall, point b – parede posterior): posição mais distal (mais pendente) de qualquer parte da parede vaginal posterior superior, entre a cúpula ou o fórnice posterior e o ponto Ap. Sem prolapso = −3 cm.'],
+  ['D','D','Fórnice posterior','<b>Ponto D</b> (posterior fornix – fórnice posterior): fundo de saco posterior (de Douglas), no nível da inserção dos ligamentos uterossacros no colo. Omitido após histerectomia (sem colo).']
 ];
 let pqHelp=null;
 
@@ -332,14 +332,22 @@ function pqDraw(){
     }
   });
   const R=PQ_REF;
-  const brk=(a,b,l)=>{ const y=Math.max(a.y,b.y)+40; return `<path d="M${a.x},${a.y+8} V${y+12} M${b.x},${b.y+8} V${y+12}" class="pq-tk2"/><line x1="${a.x+4}" y1="${y}" x2="${b.x-4}" y2="${y}" class="pq-ar" marker-start="url(#pqArr)" marker-end="url(#pqArr)"/>${badge((a.x+b.x)/2,y+42,l,true)}`; };
-  if(sel==='gh') svg+=brk(R.mea,R.hpost,'gh');
-  if(sel==='pb') svg+=brk(R.hpost,R.anus,'pb');
+  const seg=(a,b,l,off,lab)=>{ // linha de medida paralela ao períneo, deslocada para fora do corpo
+    const dx=b.x-a.x, dy=b.y-a.y, L=Math.hypot(dx,dy); let nx=-dy/L, ny=dx/L; if(ny<0){ nx=-nx; ny=-ny; }
+    const a2={x:a.x+nx*off,y:a.y+ny*off}, b2={x:b.x+nx*off,y:b.y+ny*off};
+    return `<line x1="${a.x}" y1="${a.y}" x2="${(a2.x+nx*8).toFixed(0)}" y2="${(a2.y+ny*8).toFixed(0)}" class="pq-tk2"/><line x1="${b.x}" y1="${b.y}" x2="${(b2.x+nx*8).toFixed(0)}" y2="${(b2.y+ny*8).toFixed(0)}" class="pq-tk2"/>`+
+      `<line x1="${a2.x.toFixed(0)}" y1="${a2.y.toFixed(0)}" x2="${b2.x.toFixed(0)}" y2="${b2.y.toFixed(0)}" class="pq-ar" marker-start="url(#pqArr)" marker-end="url(#pqArr)"/>`+
+      `<circle cx="${a.x}" cy="${a.y}" r="7" class="pq-pt"/><circle cx="${b.x}" cy="${b.y}" r="7" class="pq-pt"/>`+
+      badge((a2.x+b2.x)/2+nx*40,(a2.y+b2.y)/2+ny*40,l,true)+
+      (lab?lab.map(([p,t,dx2,dy2,anc])=>`<text x="${p.x+dx2}" y="${p.y+dy2}" text-anchor="${anc}" class="pq-lb3">${t}</text>`).join(''):'');
+  };
+  if(sel==='gh') svg+=seg(R.mea,R.hpost,'gh',34,[[R.mea,'meato uretral',-10,-14,'end'],[R.hpost,'hímen posterior',14,-16,'start']]);
+  if(sel==='pb') svg+=seg(R.hpost,R.anus,'pb',34,[[R.hpost,'hímen posterior',-12,-14,'end'],[R.anus,'orifício anal',14,-10,'start']]);
   if(sel==='tvl'){ const top=hist?PQ_PTS.C:PQ_PTS.D; svg+=`<line x1="${R.hcen.x}" y1="${R.hcen.y}" x2="${top.x}" y2="${top.y}" class="pq-ar" marker-start="url(#pqArr)" marker-end="url(#pqArr)"/>`+badge(R.hcen.x+150,R.hcen.y-60,'tvl',true); }
-  if(!sel || ['gh','pb','tvl'].includes(sel)) svg+=`<line x1="${R.hant.x-14}" y1="${R.hant.y-8}" x2="${R.hpost.x+14}" y2="${R.hpost.y+8}" class="pq-hy"/><text x="${R.hant.x-20}" y="${R.hant.y+2}" text-anchor="end" class="pq-lb2">hímen</text>`;
+  if(!sel || ['gh','pb','tvl'].includes(sel)) svg+=`<line x1="${R.hant.x-14}" y1="${R.hant.y-8}" x2="${R.hpost.x+14}" y2="${R.hpost.y+8}" class="pq-hy"/>`+((sel==='gh'||sel==='pb')?'':`<text x="${R.hant.x-20}" y="${R.hant.y+2}" text-anchor="end" class="pq-lb2">hímen</text>`);
   $('pq-pic').innerHTML=`<div class="pq-imgw"><img src="img/popq/pelve-sagital-blausen.jpg" alt="Corte sagital da pelve feminina" width="820" height="825"><svg viewBox="0 0 820 825" aria-hidden="true">${svg}</svg></div>`;
   const hp=sel&&PQ.find(x=>x[0]===sel);
-  $('pq-cap').innerHTML = hp ? `<span class="pq-badge">${hp[1]}</span> ${hp[3]}` : 'Toque num campo ou num ponto para ver o que cada medida representa.';
+  $('pq-cap').innerHTML = hp ? `${hp[3]}` : 'Toque num campo ou num ponto para ver o que cada medida representa.';
 }
 
 function calcPopq(){
