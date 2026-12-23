@@ -314,10 +314,10 @@ function pqHist(){ const b=$('pq-ut').querySelector('button.on'); return b && b.
 
 /* Figura: Blausen.com staff (2014), CC BY 3.0, sem legendas. Coordenadas no tamanho original (820 × 825). */
 const PQ_PTS = {
-  Aa:{x:384,y:522,bx:280,by:490}, Ba:{x:413,y:441,bx:315,by:395}, C:{x:496,y:393,bx:405,by:318},
-  D:{x:529,y:367,bx:615,by:300}, Ap:{x:456,y:547,bx:548,by:600}, Bp:{x:509,y:465,bx:605,by:512}
+  Aa:{x:383,y:521,bx:280,by:490}, Ba:{x:413,y:440,bx:315,by:395}, C:{x:495,y:393,bx:405,by:318},
+  D:{x:529,y:367,bx:615,by:300}, Ap:{x:457,y:548,bx:550,by:600}, Bp:{x:510,y:466,bx:606,by:512}
 };
-const PQ_REF = {mea:{x:240,y:617}, hant:{x:325,y:599}, hpost:{x:400,y:641}, hcen:{x:350,y:609}, anus:{x:493,y:696}};
+const PQ_REF = {mea:{x:222,y:605}, hant:{x:312,y:592}, hpost:{x:355,y:630}, hcen:{x:334,y:611}, anus:{x:498,y:699}};
 function pqDraw(){
   const hist=pqHist(), sel=pqHelp;
   const badge=(x,y,t,on)=>`<g class="pq-mk${on?' on':''}"><circle cx="${x}" cy="${y}" r="${t.length>2?27:24}"/><text x="${x}" y="${y+8}">${t}</text></g>`;
