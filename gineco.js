@@ -12,7 +12,7 @@ Object.assign(BIB, {
   munro11:"Munro MG, Critchley HO, Broder MS, Fraser IS; FIGO Working Group on Menstrual Disorders. FIGO classification system (PALM-COEIN) for causes of abnormal uterine bleeding in nongravid women of reproductive age. Int J Gynaecol Obstet. 2011;113(1):3-13. doi: 10.1016/j.ijgo.2010.11.011. PMID: 21345435.",
   munro18:"Munro MG, Critchley HOD, Fraser IS; FIGO Menstrual Disorders Committee. The two FIGO systems for normal and abnormal uterine bleeding symptoms and classification of causes of abnormal uterine bleeding in the reproductive years: 2018 revisions. Int J Gynaecol Obstet. 2018;143(3):393-408. doi: 10.1002/ijgo.12666. PMID: 30198563.",
   bump96:"Bump RC, Mattiasson A, Bø K, Brubaker LP, DeLancey JO, Klarskov P, Shull BL, Smith AR. The standardization of terminology of female pelvic organ prolapse and pelvic floor dysfunction. Am J Obstet Gynecol. 1996;175(1):10-17. doi: 10.1016/s0002-9378(96)70243-0. PMID: 8694033.",
-  blausen14:"Blausen.com staff (2014). Medical gallery of Blausen Medical 2014. WikiJournal of Medicine. 2014;1(2):10. doi: 10.15347/wjm/2014.010. Figura 0400 (Female Reproductive System), licença CC BY 3.0; adaptada sem legendas.",
+  blausen14:"Blausen.com staff (2014). Medical gallery of Blausen Medical 2014. WikiJournal of Medicine. 2014;1(2):10. doi: 10.15347/wjm/2014.010. Figura 0400 (Female Reproductive System), licença CC BY 3.0; adaptada: legendas removidas e luz vaginal alargada para fins didáticos.",
   haylen10:"Haylen BT, de Ridder D, Freeman RM, Swift SE, Berghmans B, Lee J, et al. An International Urogynecological Association (IUGA)/International Continence Society (ICS) joint report on the terminology for female pelvic floor dysfunction. Neurourol Urodyn. 2010;29(1):4-20. doi: 10.1002/nau.20798. PMID: 19941278."
 });
 PAGE_BIB.caprini = [
@@ -314,10 +314,10 @@ function pqHist(){ const b=$('pq-ut').querySelector('button.on'); return b && b.
 
 /* Figura: Blausen.com staff (2014), CC BY 3.0, sem legendas. Coordenadas no tamanho original (820 × 825). */
 const PQ_PTS = {
-  Aa:{x:403,y:534,bx:290,by:500}, Ba:{x:433,y:453,bx:330,by:405}, C:{x:502,y:397,bx:405,by:325},
-  D:{x:529,y:367,bx:615,by:300}, Ap:{x:437,y:535,bx:530,by:590}, Bp:{x:490,y:453,bx:590,by:505}
+  Aa:{x:385,y:523,bx:280,by:490}, Ba:{x:415,y:441,bx:315,by:395}, C:{x:500,y:396,bx:410,by:320},
+  D:{x:529,y:367,bx:615,by:300}, Ap:{x:455,y:547,bx:545,by:600}, Bp:{x:504,y:462,bx:600,by:510}
 };
-const PQ_REF = {mea:{x:240,y:617}, hpost:{x:381,y:629}, hcen:{x:363,y:617}, anus:{x:492,y:695}};
+const PQ_REF = {mea:{x:240,y:617}, hpost:{x:386,y:632}, hcen:{x:361,y:616}, anus:{x:492,y:695}};
 function pqDraw(){
   const hist=pqHist(), sel=pqHelp;
   const badge=(x,y,t,on)=>`<g class="pq-mk${on?' on':''}"><circle cx="${x}" cy="${y}" r="${t.length>2?27:24}"/><text x="${x}" y="${y+8}">${t}</text></g>`;
