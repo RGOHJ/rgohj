@@ -39,12 +39,15 @@
         <h2><span class="av-ico">🔄</span>Avaliação 360° (semestral)</h2>
         <p class="sub">Preceptores avaliam com login. A equipe (enfermagem, técnicos, internos) usa o formulário 7A com o código de avaliador entregue pela coordenação.</p>
         <div class="av-btns">${btn(link('F7B'),'Avaliar como preceptor (7B)','ghost')}${btn(link('F7A'),'Link da equipe (7A, com código)','ghost')}</div>
-      </div>
+      </div>`;
+    const fale = `
       <div class="card">
         <h2><span class="av-ico">✉️</span>Fale com a COREME</h2>
         <p class="sub">Canal dos <b>preceptores</b>: reclamações, sugestões, elogios e avaliações. Anônimo — identifique-se só se quiser retorno.</p>
         <div class="av-btns">${btn(link('CP'),'Enviar mensagem à COREME')}</div>
       </div>`;
+    const f = document.getElementById('av-fale');
+    if (f) f.innerHTML = fale; else o.innerHTML += fale;
   }
   function residente(){
     const el = document.getElementById('av-res'); if(!el) return;
